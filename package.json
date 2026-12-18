@@ -1,0 +1,12 @@
+{
+  "name": "plainwire",
+  "version": "0.2.0",
+  "description": "A compact message format for AI agents, written in plain words",
+  "type": "module",
+  "exports": "./plainwire.mjs",
+  "files": ["plainwire.mjs", "PRIMER.md", "MINI.md"],
+  "scripts": { "test": "node regression.mjs && node interoperability.mjs && node test.mjs && node test.mjs --varied", "bench": "node bench.mjs" },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "devDependencies": { "gpt-tokenizer": "^3.0.0" }
+}
