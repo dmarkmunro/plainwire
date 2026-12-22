@@ -35,5 +35,9 @@ for line in sys.stdin.read().split("\n"):
     r = p.read(row["text"])
     same("read", {"ok": r["ok"], "messages": r["messages"], "errors": [e["line"] for e in r["errors"]],
                   "notes": r["notes"], "ignored": r["ignored"]}, row["read"], row)
+    small = p.compact(row["plain"])
+    same("compact", p.encode(small), row["wire"], row)
+    t = p.prepare(p.decode(row["wire"]))
+    same("prepare", [t.expand(m) for m in small], row["plain"], row)
     same("check", p.check(row["msgs"]), row["check"], row)
     same("expand", attempt(lambda: [p.expand(m, row["msgs"]) for m in row["msgs"]]), row["expand"], row)

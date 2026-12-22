@@ -1,4 +1,4 @@
-"""Plainwire codec for Python, package 0.3.0. Reads and writes wire format 0.2.
+"""Plainwire codec for Python, package 0.4.0. Reads and writes wire format 0.2.
 
 No dependencies. Python 3.9 or later. Behaviour matches plainwire.mjs.
 A message is a dict: {"act", "id", "to"?, "re"?, "from"?, "body"}.
@@ -8,7 +8,7 @@ import json as _json
 import math
 import re
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 WIRE_VERSION = "0.2"
 ACTS = ("ask", "tell", "done", "fail", "hold", "pass", "ok", "stop")
 MESSAGE_BYTES, THREAD_BYTES, DEPTH = 65536, 1048576, 32
@@ -493,7 +493,11 @@ def resolve(ref, messages):
 
 def expand(msg, messages):
     """Copy msg with every reference replaced by its value, capped at the message limit."""
-    index, open_, size = _index(messages), set(), 0
+    return _expand_indexed(msg, _index(messages))
+
+
+def _expand_indexed(msg, index):
+    open_, size = set(), 0
 
     def spend(n):
         nonlocal size
@@ -523,7 +527,9 @@ def expand(msg, messages):
             _put(o, k, walk(x, depth + 1))
         return o
 
-    return {**msg, "body": walk(msg.get("body", {}), 0)}
+    result = {**msg, "body": walk(msg.get("body", {}), 0)}
+    encode(result)
+    return result
 
 
 def check(messages):
@@ -675,3 +681,47 @@ def read(text, known=()):
             hit = re.fullmatch(r"line (\d+): (.*)", str(e), re.S)
             fail(start + (int(hit[1]) if hit else 1), hit[2] if hit else str(e))
     return done()
+
+
+class PreparedThread:
+    """Borrow a thread for repeated lookups. Treat inputs and targets as read-only."""
+
+    def __init__(self, messages):
+        self._index = _index(messages)
+
+    def resolve(self, ref):
+        return _follow(ref, self._index)
+
+    def expand(self, msg):
+        return _expand_indexed(msg, self._index)
+
+
+def prepare(messages):
+    return PreparedThread(messages)
+
+
+def compact(messages):
+    """Share repeated top-level text within the same sender and recipient list."""
+    result, routes = decode(encode(messages)), {}
+
+    def literal(v):
+        if _is_ref(v):
+            raise PlainwireError("compact requires reference-free input")
+        if isinstance(v, (dict, list)):
+            for child in (v.values() if isinstance(v, dict) else v):
+                literal(child)
+
+    for msg in result:
+        literal(msg["body"])
+        route = (msg.get("from"), tuple(msg.get("to", [])))
+        seen, pending = routes.setdefault(route, {}), {}
+        for key, value in msg["body"].items():
+            if not _KEY(key) or not isinstance(value, str) or len(value.encode("utf-16-le")) < 32:
+                continue
+            target = seen.get(value)
+            if target and len(target) + 1 < _size(value):
+                msg["body"][key] = {"$ref": target}
+            elif not target:
+                pending[value] = msg["id"] + "." + key
+        seen.update(pending)
+    return result
