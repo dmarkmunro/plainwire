@@ -1,9 +1,11 @@
-// Plainwire 0.2 reference codec. No dependencies. Node 18+ or any modern browser.
+// Plainwire reference codec, package 0.3.0. Reads and writes wire format 0.2. No dependencies.
+// Node 18+ or any modern browser.
 // Message model: { act, id, to?: string[], re?: id, from?: string, body?: object }
 // A reference to an earlier message is { $ref: "12.cause" }, written ^12.cause
 export const ACTS = ['ask', 'tell', 'done', 'fail', 'hold', 'pass', 'ok', 'stop'];
 const KEY = /^[A-Za-z_][\w-]*$/, NAME = /^[\w./@-]+$/, REF = /^[\w-]+(\.[A-Za-z_][\w-]*)*$/;
 const NUM = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+const HEADER = /^([a-z]+) ([\w./@-]+)(?: >([\w./@,-]+))?(?: re ([\w./@-]+))?(?: from ([\w./@-]+))?$/;
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isRef = v => isObj(v) && Object.keys(v).length === 1 && typeof v.$ref === 'string' && REF.test(v.$ref);
 const isScalar = v => v === null || ['string', 'number', 'boolean'].includes(typeof v) || isRef(v);
@@ -14,6 +16,7 @@ const put = (o, k, v) => {
   o[k] = v;
 };
 
+export const WIRE_VERSION = '0.2';
 export const LIMITS = Object.freeze({ messageBytes: 65536, threadBytes: 1048576, depth: 32 });
 const ID = /^[\w-]+$/;
 const utf8 = new TextEncoder();
@@ -145,6 +148,7 @@ export function encode(m) {
   const ids = new Set(), parts = [];
   let bytes = 0;
   for (const msg of Array.isArray(m) ? m : [m]) {
+    if (!isObj(msg)) throw Error('message must be an object');
     checkID(msg.id, ids);
     checkHeader(msg);
     if (msg.to) validate(msg.to);
@@ -201,7 +205,7 @@ export function decode(text) { // returns an array of messages; throws with a li
     try {
       if (line.trim() === '') { finish(i-1); m = null; continue; }
       if (!m) {
-        const h = line.trim().match(/^([a-z]+) ([\w./@-]+)(?: >([\w./@,-]+))?(?: re ([\w./@-]+))?(?: from ([\w./@-]+))?$/);
+        const h = line.trim().match(HEADER);
         if (!h || !ACTS.includes(h[1])) throw new Error(`expected a header like "ask 1 >name", got "${line}"`);
         m = { act: h[1], id: h[2] };
         if (h[3]) m.to = h[3].split(','); if (h[4]) m.re = h[4]; if (h[5]) m.from = h[5];
@@ -216,7 +220,7 @@ export function decode(text) { // returns an array of messages; throws with a li
       if (!f) throw new Error(`cannot read "${line}"`);
       const [, path, kind, sep, rest] = f; let v;
       if (kind && kind !== '[]' && rest.trim()) throw Error('block content must be on indented lines');
-      if (path.split('.').length > LIMITS.depth) throw Error('depth limit exceeded');
+      if (path.split('.').length - 1 > LIMITS.depth) throw Error('depth limit exceeded');
       if (sep === '=') { if (kind) throw new Error('= takes plain JSON'); v = json(rest); }
       else if (kind === '|') v = block().join('\n');
       else if (kind === '[]') v = rest.trim() === '' ? [] : split(rest);
@@ -241,10 +245,13 @@ export function decode(text) { // returns an array of messages; throws with a li
   return msgs;
 }
 
-export function resolve(ref, msgs) { // look up { $ref } in the thread; follows chained references
-  if (!isRef(ref)) throw Error('invalid reference');
+function indexOf(msgs) {
   const ids = new Set(), index = new Map();
-  for (const msg of msgs) { checkID(msg.id, ids); index.set(msg.id,msg); }
+  for (const msg of msgs) { checkID(msg.id, ids); index.set(msg.id, msg); }
+  return index;
+}
+function follow(ref, index) {
+  if (!isRef(ref)) throw Error('invalid reference');
   const seen = new Set(); let v = ref;
   while (isRef(v)) {
     if (seen.has(v.$ref)) throw new Error(`circular reference ^${v.$ref}`); seen.add(v.$ref);
@@ -254,4 +261,127 @@ export function resolve(ref, msgs) { // look up { $ref } in the thread; follows 
     if (v === undefined) throw new Error(`nothing at ^${ref.$ref}`);
   }
   return v;
+}
+export function resolve(ref, msgs) { // look up { $ref } in the thread; follows chained references
+  return follow(ref, indexOf(msgs));
+}
+
+// Return a copy of msg with every reference replaced by its value. The result is capped at the
+// message limit, so a few short references cannot grow into gigabytes.
+export function expand(msg, msgs) {
+  const index = indexOf(msgs), open = new Set(); let size = 0;
+  const spend = n => { if ((size += n) > LIMITS.messageBytes) throw Error('expanded message exceeds byte limit'); };
+  const walk = (v, depth) => {
+    if (depth > LIMITS.depth + 1) throw Error('depth limit exceeded');
+    if (isRef(v)) {
+      const key = v.$ref;
+      if (open.has(key)) throw Error(`circular reference ^${key}`);
+      open.add(key);
+      const out = walk(follow(v, index), depth);
+      open.delete(key);
+      return out;
+    }
+    spend(typeof v === 'string' ? utf8.encode(v).length + 1 : 1);
+    if (Array.isArray(v)) return v.map(x => walk(x, depth + 1));
+    if (!isObj(v)) return v;
+    const o = {};
+    for (const [k, x] of Object.entries(v)) { spend(utf8.encode(k).length); put(o, k, walk(x, depth + 1)); }
+    return o;
+  };
+  return { ...msg, body: walk(msg.body ?? {}, 0) };
+}
+
+// Check links across a whole thread. Returns a list of problems, empty when the thread is sound.
+export function check(msgs) {
+  const index = indexOf(msgs), out = [], earlier = new Set();
+  for (const msg of msgs) {
+    if (msg.re !== undefined && !earlier.has(msg.re))
+      out.push({ id: msg.id, path: 're', message: index.has(msg.re) ? `replies to ${msg.re}, which is not an earlier message` : `replies to unknown message ${msg.re}` });
+    earlier.add(msg.id);
+    const walk = (v, path) => {
+      if (isRef(v)) {
+        try { follow(v, index); } catch (e) { out.push({ id: msg.id, path, message: e.message.includes('^') ? e.message : `^${v.$ref}: ${e.message}` }); }
+      } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+      else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+    };
+    walk(msg.body ?? {}, '');
+  }
+  return out;
+}
+
+const FIELD = /^[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*(?:\||\[[^\]]*\])?[:=]/;
+const isHeader = s => { const h = s.match(HEADER); return !!h && ACTS.includes(h[1]); };
+function hint(message) {
+  if (/cannot read " *[-*] /.test(message)) return 'Write a list on one line: key[]: a, b';
+  if (/cannot read "/.test(message)) return 'Start each field with key: and indent table rows and text lines by one space';
+  if (/cells, expected/.test(message)) return 'Give every row one cell per column, and quote cells that contain a comma';
+  if (/precision loss|unsafe number/.test(message)) return 'Put the value in double quotes to keep it exactly';
+  if (/outside the message/.test(message)) return 'Remove the blank line above it and send that message again in full';
+  if (/duplicate id/.test(message)) return 'Give each message a new id';
+  if (/duplicate key/.test(message)) return 'Use each key once per message';
+  if (/JSON|after|quote/.test(message)) return 'Quote the whole value and escape inner quotes, or leave out the quotes';
+  if (/indented lines/.test(message)) return 'Put rows or text on the lines below, indented by one space';
+  return 'Correct this line';
+}
+
+// Read a raw model reply. It never throws on bad text and never guesses at a value. Code fences and
+// text around messages are set aside, and one bad message does not discard the good ones.
+// known: earlier messages in the thread, used only to catch reused ids.
+export function read(text, known = []) {
+  if (typeof text !== 'string') throw Error('expected text');
+  const messages = [], errors = [], notes = [], ignored = [];
+  const done = () => ({
+    ok: errors.length === 0 && messages.length > 0, messages, errors, notes, ignored,
+    retry: errors.length === 0 && messages.length > 0 ? '' : [
+      'Part of your reply could not be read as Plainwire.',
+      ...(errors.length ? errors.slice(0, 10).map(e => `Line ${e.line}: ${e.message}. ${e.hint}.`) : ['No message was found. Start with a header such as: done 2 re 1']),
+      messages.length ? `Already received: ${messages.map(m => m.id).join(', ')}. Send only the corrected messages.` : 'Send the corrected message.'].join('\n') });
+  const fail = (line, message) => errors.push({ line, message, hint: hint(message) });
+  try { checkSize(text, LIMITS.threadBytes); } catch (e) { fail(1, e.message); return done(); }
+  const ids = new Set(known.map(m => m.id));
+  const L = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n');
+  const fence = s => /^(`{3,}|~{3,})[\w-]*\s*$/.test(s ?? '');
+  const blank = s => s.trim() === '';
+  let last = null, inside = false; // the latest message, and whether loose fields could belong to it
+  for (let i = 0; i < L.length;) {
+    if (blank(L[i])) { i++; continue; }
+    if (fence(L[i])) { i++; inside = false; continue; }
+    if (!isHeader(L[i].trim())) {
+      const act = L[i].trim().split(' ')[0];
+      if (inside && FIELD.test(L[i])) { // the message above is missing a field, so do not accept it
+        if (last) { messages.splice(messages.indexOf(last), 1); ids.delete(last.id); last = null; }
+        fail(i + 1, `field "${L[i].slice(0, 60)}" is outside the message`);
+      }
+      if (ACTS.includes(act) && /^\w+ \S+ (>|re |from )/.test(L[i].trim()))
+        fail(i + 1, `cannot read header "${L[i].trim().slice(0, 80)}"`);
+      ignored.push({ line: i + 1, text: L[i++] });
+      continue;
+    }
+    const start = i++; last = null; inside = true;
+    for (; i < L.length; i++) {
+      if (fence(L[i])) break;
+      if (L[i] !== '' && blank(L[i]) && !/^ /.test(L[i])) break;
+      if (L[i] === '') { // blank lines inside indented data belong to the data, as in decode
+        let j = i; while (L[j] === '') j++;
+        if (L[j]?.[0] === ' ' && /^ |^[^"]*[|\]]:\s*$/.test(L[i - 1])) { i = j; continue; }
+        break;
+      }
+      if (isHeader(L[i])) { notes.push({ line: i + 1, message: 'no blank line before this header' }); break; }
+    }
+    const part = L.slice(start, i);
+    try {
+      const [m] = decode(part.join('\n'));
+      if (ids.has(m.id)) throw Error(`line 1: duplicate id ${m.id}`);
+      ids.add(m.id); messages.push(m); last = m;
+      if (!/\d/.test(m.id) && part.length === 1) notes.push({ line: start + 1, message: `"${part[0].trim()}" may be ordinary text` });
+      part.forEach((s, n) => {
+        const f = s.match(/^([A-Za-z_][\w.-]*): *(-?\d+\.\d*0) *$/);
+        if (f && !/0$/.test(String(Number(f[2])))) notes.push({ line: start + n + 1, message: `${f[1]}: ${f[2]} was read as the number ${Number(f[2])}. Quote it if it is a version or code` });
+      });
+    } catch (e) {
+      const [, n = 1, message = e.message] = e.message.match(/^line (\d+): (.*)$/s) ?? [];
+      fail(start + Number(n), message);
+    }
+  }
+  return done();
 }

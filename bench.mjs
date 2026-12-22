@@ -1,4 +1,4 @@
-// npm i gpt-tokenizer && node bench.mjs
+// npm install && node bench.mjs     or without packages: node bench.mjs --bytes
 import { readFileSync } from 'node:fs'; import { encode } from './plainwire.mjs';
 const T = {};
 if (process.argv.includes('--bytes')) {
@@ -36,11 +36,18 @@ Hi, I'm handing this task over to you. Please write a one page recommendation. F
 Is high availability required? It doubles the price.
 No, single node is fine.
 Write a one page recommendation comparing three managed Postgres hosts for a 200 GB database in Canada. Under 400 CAD per month, daily backups required, single node is fine.` } };
-const pad = (s, n) => String(s).padStart(n);
+const pad = (s, n) => String(s).padStart(n), file = n => readFileSync(new URL(n, import.meta.url), 'utf8');
+let toon = null; try { toon = (await import('@toon-format/toon')).encode; } catch {}
 for (const [tn, f] of Object.entries(T)) {
-  console.log(`\n${tn.padEnd(18)}${['chatty', 'tight', 'json', 'json-min', 'plainwire'].map(x => pad(x, 10)).join('')}`);
-  for (const [n, c] of Object.entries(cases))
-    console.log(n.padEnd(18) + [c.chatty, c.tight, JSON.stringify(c.msgs, null, 2), JSON.stringify(c.msgs), encode(c.msgs)].map(s => pad(s ? f(s) : '-', 10)).join(''));
-  console.log('primer (one time)'.padEnd(58) + pad(f(readFileSync(new URL('./PRIMER.md', import.meta.url), 'utf8')), 10));
+  const sum = { json: 0, toon: 0, plain: 0 };
+  console.log(`\n${tn.padEnd(18)}${['chatty', 'tight', 'json', 'json-min', 'toon', 'plainwire'].map(x => pad(x, 10)).join('')}`);
+  for (const [n, c] of Object.entries(cases)) {
+    const min = JSON.stringify(c.msgs), t = toon?.(c.msgs), p = encode(c.msgs);
+    sum.json += f(min); sum.toon += t ? f(t) : 0; sum.plain += f(p);
+    console.log(n.padEnd(18) + [c.chatty, c.tight, JSON.stringify(c.msgs, null, 2), min, t, p].map(s => pad(s ? f(s) : '-', 10)).join(''));
+  }
+  console.log('total'.padEnd(48) + pad(sum.json, 10) + pad(sum.toon || '-', 10) + pad(sum.plain, 10));
+  console.log(`smaller than minified JSON: ${(100 * (1 - sum.plain / sum.json)).toFixed(1)}%`);
+  for (const n of ['MINI.md', 'PRIMER.md']) console.log(`${n} costs ${f(file(n))}, the four examples save ${sum.json - sum.plain}`);
 }
-if (process.argv.includes("--examples")) for (const c of Object.values(cases)) console.log('\n' + encode(c.msgs));
+if (process.argv.includes('--examples')) for (const c of Object.values(cases)) console.log('\n' + encode(c.msgs));

@@ -1,61 +1,59 @@
-# Plainwire 0.2.0 test results
+# Plainwire 0.3.0 test results
 
-18 December 2026 · Node.js 24.22.0 · Experimental release
+22 December 2026 · Node.js 18.20.8, 22.24.0 and 24.24.0 · Python 3.13.18 · Experimental release
 
 ## Decision
 
-Use 0.2 for controlled pilots. All three task outcomes matched the expected answers in both formats. This small sample cannot establish accuracy across models, a cost advantage or production reliability.
-
-## Live agent trial
-
-Five isolated agent sessions participated. One generated a Plainwire request from a scenario. Its text was passed to a second agent, and a third answered a corresponding JSON request. Two more agents answered the remaining two tasks in one batch per format. The agents had format instructions and no external tools. The host relayed text between sessions. The agents did not run the codec themselves.
-
-| Task | Expected result | Plainwire | JSON |
-|---|---|---|---|
-| Filter enabled sites strictly above 100 ms | “North, East” and Central, in order, 2 sites, 310 ms total, limit 100 | Pass | Pass |
-| Calculate inventory costs | 975 cents, highest extended cost code 0010, in stock 0009 and 0010 as strings | Pass | Pass |
-| Check two approvals | Hold, deploy false, reviewer missing, preserve the restriction | Pass | Pass |
-
-Scoring required exact typed values and ordering. Plainwire also had to parse, retain routing fields, round-trip through the codec and resolve the threshold and restriction references. JSON used literal values for those references. The first JSON response required only the result fields. The test therefore compares task outcomes with different format requirements. Each task was attempted once per format. The sessions used the same model family. No cross-vendor, latency or token-cost conclusion follows.
-
-The captured Plainwire messages, JSON answers and expected values are in interoperability.mjs. Offline replay checks those records without starting new sessions.
+Use 0.3 for controlled pilots. The codec is well tested. Model accuracy is not. No live model was run for this release, and the instructions given to agents have changed since the 0.2 trial. Run `trial.mjs` on your model before relying on the format.
 
 ## Automated checks
 
-Run npm test from the extracted plainwire directory with Node.js 18 or newer. No installation is needed for tests. This release was exercised on Node.js 24.22.0.
+`npm test` needs no packages. `npm run crosscheck` also needs Python.
 
 | Suite | Result |
 |---|---|
-| Original seeded generator | 100,000 threads passed |
-| Second generator using different random sampling | 100,000 threads passed |
-| Regression suite | 98 cases passed plus a reference lookup |
-| Captured task outcomes | 3/3 Plainwire and 3/3 JSON |
+| Regression suite, including 38 shared vectors | 167 checks passed |
+| Two seeded generators, through `decode` and `read` | 200,000 threads passed |
+| JavaScript against Python | Agreed on 99,970 threads: 55,221 accepted and 44,749 rejected by both |
+| Python unit tests | 6 passed |
+| Trial scoring | 800 right answers accepted, 800 wrong answers rejected |
+| Replay of the saved 0.2 task outcomes | 3/3 Plainwire and 3/3 JSON |
 
-Coverage includes all eight acts, inline block rejection, malformed tables, duplicate IDs and JSON keys, missing and circular references, numeric precision, recipients, Unicode separators, nested JSON, cycles, message and thread sizes and depth. Randomized runs can repeat inputs. They check data preservation, not an agent's reasoning.
+Half of the cross-check texts are damaged at random. The comparison covers `encode`, `decode`, `read`, `check` and `expand`. It was tested by planting four faults in the Python codec, and it caught all four. The 99,970 run is `node crosscheck.mjs 100000`. The default is 20,000. Randomized runs can repeat inputs. They check data preservation, not an agent's reasoning.
 
-## Payload sizes
-
-Run node bench.mjs --bytes. These are UTF-8 bytes for the four bundled examples, excluding the primer and any transport overhead.
-
-| Example | Minified JSON | Plainwire | Reduction |
-|---|---:|---:|---:|
-| Handoff | 205 | 156 | 23.9% |
-| Result | 203 | 162 | 20.2% |
-| Four-message thread | 565 | 390 | 31.0% |
-| 20-row table | 1,588 | 632 | 60.2% |
-| Total | 2,561 | 1,340 | 47.7% |
-
-The table accounts for 956 of 1,221 bytes saved. The other three examples together saved 27.2%. Concise English was smaller for the handoff and result. The full primer alone takes 3,124 bytes in this release. Include instruction overhead in deployment estimates.
+The two codecs differ in one known way. JavaScript moves keys such as `"0"` to the front of an object, so key order can differ. The data is the same.
 
 ## Token counts
 
-Run npm install, then node bench.mjs. These counts use the o200k tokenizer from gpt-tokenizer and exclude the primer.
+Run `npm install`, then `npm run bench`. These use the o200k tokenizer from gpt-tokenizer and exclude instructions.
 
-| Example | Tight English | Minified JSON | Plainwire | Reduction from JSON |
-|---|---:|---:|---:|---:|
-| Handoff | 33 | 59 | 47 | 20.3% |
-| Result | 40 | 60 | 49 | 18.3% |
-| Four-message thread | 87 | 156 | 110 | 29.5% |
-| 20-row table | not tested | 437 | 233 | 46.7% |
+| Example | Tight English | Minified JSON | TOON | Plainwire | Reduction from JSON |
+|---|---:|---:|---:|---:|---:|
+| Handoff | 33 | 59 | 71 | 47 | 20.3% |
+| Result | 40 | 60 | 60 | 49 | 18.3% |
+| Four-message thread | 87 | 156 | 191 | 110 | 29.5% |
+| 20-row table | not tested | 437 | 271 | 233 | 46.7% |
+| Total | | 712 | 593 | 439 | 38.3% |
 
-The cl100k tokenizer gave the same ranking. The full primer takes 801 tokens. Tight English was smaller than Plainwire in every example where it was tested.
+The table accounts for 204 of the 273 tokens saved. The other three examples together saved 25.1%. The cl100k tokenizer gave 37.7% overall. Neither is the tokenizer of every model, so counts will vary.
+
+| Instructions | 0.2.0 | 0.3.0 |
+|---|---:|---:|
+| MINI.md | 172 | 159 |
+| PRIMER.md | 801 | 530 |
+
+With MINI.md in context once, the four examples save 114 tokens in total. With PRIMER.md they cost 257 more than JSON.
+
+## Payload sizes
+
+Run `node bench.mjs --bytes`. The four examples take 2,561 bytes as minified JSON and 1,340 as Plainwire, 47.7% less. The payloads have not changed since 0.2. Tokens are the better guide to model cost, so they are now the headline figure.
+
+## Live agent trial from 0.2
+
+Three tasks were tried once per format with one model family, and all matched the expected answers in both formats. The sessions used the 0.2.0 instructions. The saved messages are in `interoperability.mjs`. This sample is too small to support any claim about accuracy.
+
+## Accuracy trial, not yet run
+
+`trial.mjs` runs each task in both formats with the same facts and questions. The tasks cover filtering a table, handling codes such as `0010`, preserving a restriction through a handoff and writing a table from prose. It reports exact-match accuracy with 95% intervals, how many replies were valid as sent, billed tokens including instructions and a paired sign test. It was tested against a local stand-in server only.
+
+With 100 tasks and no failures, the 95% interval still runs from 96.3% to 100%. Use more tasks to detect small differences.

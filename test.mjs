@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict'; import { encode, decode, resolve, ACTS } from './plainwire.mjs';
+import assert from 'node:assert/strict'; import { encode, decode, resolve, read, ACTS } from './plainwire.mjs';
 const varied = process.argv.includes("--varied");
 let seed = 7;
 const R = varied
@@ -16,10 +16,11 @@ const N = 100000;
 for (let i = 0; i < N; i++) {
   const ms = Array.from({ length: 1 + R(3) }, (_, j) => ({ act: ACTS[R(8)], id: String(j), ...(R(2) && { to: ['a', 'b/c'].slice(R(2)) }), ...(R(2) && { re: '9' }), ...(R(2) && { from: 'me' }), body: obj(3) }));
   const t = encode(ms); assert.deepEqual(decode(t), ms, t);
+  const r = read(t); assert.ok(r.ok, t); assert.deepEqual(r.messages, ms, t);
 }
 const t = decode('ask 1\nfile: a.py\n\ndone 2 re 1\nfile: ^1.file\n');
 assert.equal(resolve(t[1].body.file, t), 'a.py');
 for (const bad of ['hello there', 'ask 1\n???', 'ask 1\na: 1\na: 2', 'ask 1\nt[a,b]:\n 1', 'ask 1\n__proto__.x: 1', 'ask 1\na[]: "x'])
   assert.throws(() => decode(bad), /line \d/);
 assert.throws(() => resolve({ $ref: '1.x' }, decode('ask 1\nx: ^1.x')), /circular/);
-console.log(`ok: ${N} random threads round-trip exactly, errors report line numbers`);
+console.log(`ok: ${N} random threads round-trip exactly through decode and read, errors report line numbers`);

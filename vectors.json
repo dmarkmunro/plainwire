@@ -1,0 +1,343 @@
+{
+ "wire_version": "0.2",
+ "about": "decode(text) must equal messages. encode(messages) must equal canonical. decode must reject every invalid text.",
+ "valid": [
+  {
+   "name": "header with every part",
+   "text": "ask a-1 >x/y,z@q re b_2 from me.too\n",
+   "messages": [
+    {
+     "act": "ask",
+     "id": "a-1",
+     "to": [
+      "x/y",
+      "z@q"
+     ],
+     "re": "b_2",
+     "from": "me.too",
+     "body": {}
+    }
+   ],
+   "canonical": "ask a-1 >x/y,z@q re b_2 from me.too\n"
+  },
+  {
+   "name": "every scalar",
+   "text": "tell 1\na: text, with: marks\nb: -1.5\nc: true\nd: null\ne: \"true\"\nf: \"\"\ng: \"007\"\nh: ^2.x\ni: \"^2.x\"",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": "text, with: marks",
+      "b": -1.5,
+      "c": true,
+      "d": null,
+      "e": "true",
+      "f": "",
+      "g": "007",
+      "h": {
+       "$ref": "2.x"
+      },
+      "i": "^2.x"
+     }
+    }
+   ],
+   "canonical": "tell 1\na: text, with: marks\nb: -1.5\nc: true\nd: null\ne: \"true\"\nf: \"\"\ng: \"007\"\nh: ^2.x\ni: \"^2.x\"\n"
+  },
+  {
+   "name": "list",
+   "text": "tell 1\na[]: x, \"y, z\", 3, \"3\", null, ^2.b.c\nb[]:",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": [
+       "x",
+       "y, z",
+       3,
+       "3",
+       null,
+       {
+        "$ref": "2.b.c"
+       }
+      ],
+      "b": []
+     }
+    }
+   ],
+   "canonical": "tell 1\na[]: x, \"y, z\", 3, \"3\", null, ^2.b.c\nb=[]\n"
+  },
+  {
+   "name": "table",
+   "text": "tell 1\nt[a, b]:\n \"Ann, B\",41\n x, true",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "t": [
+       {
+        "a": "Ann, B",
+        "b": 41
+       },
+       {
+        "a": "x",
+        "b": true
+       }
+      ]
+     }
+    }
+   ],
+   "canonical": "tell 1\nt[a,b]:\n \"Ann, B\",41\n x,true\n"
+  },
+  {
+   "name": "text block with blank lines",
+   "text": "tell 1\nt|:\n one\n \n   three\n ",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "t": "one\n\n  three\n"
+     }
+    }
+   ],
+   "canonical": "tell 1\nt|:\n one\n \n   three\n \n"
+  },
+  {
+   "name": "text block whose blank lines lost their indent",
+   "text": "tell 1\nt|:\n one\n\n three\n\nok 2",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "t": "one\n\nthree"
+     }
+    },
+    {
+     "act": "ok",
+     "id": "2",
+     "body": {}
+    }
+   ],
+   "canonical": "tell 1\nt|:\n one\n \n three\n\nok 2\n"
+  },
+  {
+   "name": "dotted keys",
+   "text": "tell 1\na.b.c: 1\na.b.d: 2\na.e[]: 3",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": {
+       "b": {
+        "c": 1,
+        "d": 2
+       },
+       "e": [
+        3
+       ]
+      }
+     }
+    }
+   ],
+   "canonical": "tell 1\na.b.c: 1\na.b.d: 2\na.e[]: 3\n"
+  },
+  {
+   "name": "json value and quoted key",
+   "text": "tell 1\nx={\"a\":[[],{}, 1.50]}\n\"odd key\"=[1]",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "x": {
+       "a": [
+        [],
+        {},
+        1.5
+       ]
+      },
+      "odd key": [
+       1
+      ]
+     }
+    }
+   ],
+   "canonical": "tell 1\nx.a=[[],{},1.5]\n\"odd key\"=[1]\n"
+  },
+  {
+   "name": "crlf",
+   "text": "tell 1\r\na: 1\r\n\r\nok 2\r\n",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": 1
+     }
+    },
+    {
+     "act": "ok",
+     "id": "2",
+     "body": {}
+    }
+   ],
+   "canonical": "tell 1\na: 1\n\nok 2\n"
+  },
+  {
+   "name": "trailing zero becomes a number",
+   "text": "tell 1\nv: 3.10\nw: 1e2",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "v": 3.1,
+      "w": 100
+     }
+    }
+   ],
+   "canonical": "tell 1\nv: 3.1\nw: 100\n"
+  },
+  {
+   "name": "small number",
+   "text": "tell 1\na: 0.000001\nb: 1e-7",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": 0.000001,
+      "b": 1e-7
+     }
+    }
+   ],
+   "canonical": "tell 1\na: 0.000001\nb: 1e-7\n"
+  },
+  {
+   "name": "unicode",
+   "text": "tell 1\na: é 漢字 🚀\nb: \"\\ud83d\\ude80\"",
+   "messages": [
+    {
+     "act": "tell",
+     "id": "1",
+     "body": {
+      "a": "é 漢字 🚀",
+      "b": "🚀"
+     }
+    }
+   ],
+   "canonical": "tell 1\na: é 漢字 🚀\nb: 🚀\n"
+  }
+ ],
+ "invalid": [
+  {
+   "name": "unknown act",
+   "text": "say 1"
+  },
+  {
+   "name": "no header",
+   "text": "a: 1"
+  },
+  {
+   "name": "bad id",
+   "text": "ask a.b"
+  },
+  {
+   "name": "duplicate id",
+   "text": "ask 1\n\nok 1"
+  },
+  {
+   "name": "duplicate recipient",
+   "text": "ask 1 >a,a"
+  },
+  {
+   "name": "duplicate key",
+   "text": "ask 1\na: 1\na: 2"
+  },
+  {
+   "name": "key under a scalar",
+   "text": "ask 1\na: 1\na.b: 2"
+  },
+  {
+   "name": "empty cell",
+   "text": "ask 1\nt[a,b]:\n 1,"
+  },
+  {
+   "name": "wrong cell count",
+   "text": "ask 1\nt[a,b]:\n 1"
+  },
+  {
+   "name": "unindented row",
+   "text": "ask 1\nt[a,b]:\n1,2"
+  },
+  {
+   "name": "repeated column",
+   "text": "ask 1\nt[a,a]:"
+  },
+  {
+   "name": "inline text block",
+   "text": "ask 1\nt|: x"
+  },
+  {
+   "name": "unclosed quote",
+   "text": "ask 1\na[]: \"x"
+  },
+  {
+   "name": "text after quote",
+   "text": "ask 1\na: \"x\" y"
+  },
+  {
+   "name": "negative zero",
+   "text": "ask 1\na: -0"
+  },
+  {
+   "name": "unsafe integer",
+   "text": "ask 1\na: 9007199254740993"
+  },
+  {
+   "name": "lost precision",
+   "text": "ask 1\na: 1.00000000000000001"
+  },
+  {
+   "name": "leading zero",
+   "text": "ask 1\na: 01"
+  },
+  {
+   "name": "not a number",
+   "text": "ask 1\na: NaN"
+  },
+  {
+   "name": "bad reference",
+   "text": "ask 1\na: ^x.1"
+  },
+  {
+   "name": "duplicate json key",
+   "text": "ask 1\na={\"b\":1,\"\\u0062\":2}"
+  },
+  {
+   "name": "proto key",
+   "text": "ask 1\na={\"__proto__\":1}"
+  },
+  {
+   "name": "lone surrogate",
+   "text": "ask 1\na: \"\\ud800\""
+  },
+  {
+   "name": "bare carriage return",
+   "text": "ask 1\na: 1\rb: 2"
+  },
+  {
+   "name": "depth",
+   "text": "ask 1\na=[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+  },
+  {
+   "name": "invalid json",
+   "text": "ask 1\na={b:1}"
+  }
+ ]
+}

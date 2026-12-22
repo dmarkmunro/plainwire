@@ -2,9 +2,7 @@
 
 A compact message format for AI agents, written in plain words.
 
-![Plainwire 0.2. Two AI agents joined by many strands of light that narrow into one beam. 47.7% fewer bytes than minified JSON across four benchmark examples, payload only.](plainwire.png)
-
-Agents often talk to each other in JSON or in chatty paragraphs. Both spend tokens on structure and repetition, and every token costs time and money. Plainwire keeps the facts and drops the rest. People can still read it.
+![Plainwire 0.3. Two AI agents joined by many strands of light that narrow into one beam. 38% fewer tokens than minified JSON across four benchmark examples, instructions not included.](plainwire.png)
 
 ```
 ask 1 >reviewer
@@ -20,39 +18,86 @@ sure: 0.9
 src: reproduced on Safari 18, gone after fix
 ```
 
-**Status:** version 0.2, experimental. The format may change.
+People can read it, software can check it and it takes fewer tokens than JSON.
+
+**Status:** package 0.3.0, wire format 0.2, experimental. The format may change.
+
+**Start here:** [GUIDE.md](GUIDE.md) covers installing it, teaching it to an agent and sending your first message.
+
+## When it pays off
+
+Token counts with the o200k tokenizer. Lower is better.
+
+| Message | Tight English | Minified JSON | TOON | Plainwire | Saved against JSON |
+|---|---:|---:|---:|---:|---:|
+| Task handoff | **33** | 59 | 71 | 47 | 12 |
+| Result | **40** | 60 | 60 | 49 | 11 |
+| 4-message thread | **87** | 156 | 191 | 110 | 46 |
+| 20-row table | not tested | 437 | 271 | **233** | 204 |
+| All four | | 712 | 593 | 439 | 273 (38.3%) |
+
+The agent also needs instructions. [MINI.md](MINI.md) costs 159 tokens each time it is in context and [PRIMER.md](PRIMER.md) costs 530.
+
+- **Use it** for tables and long threads. One 20-row table pays for MINI.md.
+- **Skip it** for a few short messages. It takes about 14 handoffs to pay for MINI.md.
+- **Use plain English** if no software has to parse, route or check the message. It was the smallest in every example where it was tested.
+
+[TOON](https://github.com/toon-format/toon) is a general replacement for JSON and has no message header of its own, so here it carries the same message object as the JSON column. These are four small samples written for this project. Run `node cli.mjs stats your-messages.json` on your own.
+
+## Not proven yet
+
+Whether models work as accurately in Plainwire as in JSON. Three tasks matched in version 0.2, which is too few to say, and the instructions have changed since. A [published benchmark](https://arxiv.org/abs/2605.29676) measured accuracy losses of about 9 points for TOON and up to 14 points for TRON, another compact format. Measure it on your model:
+
+```
+ANTHROPIC_API_KEY=... node trial.mjs --model <name> --n 100
+OPENAI_API_KEY=...    node trial.mjs --provider openai --model <name> --n 100
+```
+
+This makes 200 paid calls. Every task runs in both formats, answers are scored on exact typed values and every reply is saved. Results are welcome as issues, good or bad.
 
 ## Teach it to an agent
 
-Paste [MINI.md](MINI.md) into the agent's system prompt, or add [PRIMER.md](PRIMER.md) to `AGENTS.md`. Models do not keep what they read between conversations, so the text must be in context each time.
-
-Before using it with an agent you do not run, ask in plain language whether it reads Plainwire 0.2.
-
-## Version 0.2
-
-Read [PRIMER.md](PRIMER.md) before upgrading. Older messages with dotted IDs, duplicate recipients, ambiguous numbers or inline block data now fail validation. Rename IDs and update references together. Keep long identifiers as quoted strings. Check uniqueness across the entire conversation by decoding the full thread together or storing previously used IDs in the caller.
-
-The exported LIMITS object gives fixed caps of 65,536 UTF-8 bytes per message, 1,048,576 bytes per thread and 32 nested containers below the body. A message uses normalized LF endings with a final LF. The thread limit applies to the original input. Send larger workloads in separate batches. A missing body decodes as an empty object.
-
-Use plain JSON-compatible data with string keys. The $ref key is reserved for references. Call resolve on each reference you need to follow. The decoder checks syntax, while resolve checks targets and cycles. Routing and approval checks remain the caller's responsibility.
-
-## Validation and benchmarks
-
-See [TEST-RESULTS.md](TEST-RESULTS.md) for measured results, live tasks and limitations. Run npm test to replay saved responses offline and run both randomized suites. Run node bench.mjs --bytes to compare UTF-8 sizes without installing packages. Token counts require the optional development dependency.
+Paste [MINI.md](MINI.md) into the system prompt, or add [PRIMER.md](PRIMER.md) to `AGENTS.md`. Models do not keep what they read between conversations, so the text must be in context each time. Before using it with an agent you do not run, ask in plain language whether it reads Plainwire 0.2.
 
 ## Use the code
 
-`plainwire.mjs` has no dependencies and needs Node 18 or later.
+No dependencies. Copy `plainwire.mjs` (Node 18 or later, or a browser) or `python/plainwire.py` (Python 3.9 or later).
 
 ```js
-import { encode, decode, resolve } from './plainwire.mjs';
+import { encode, read, check, expand } from './plainwire.mjs';
 
-const text = encode({ act: 'ask', id: '1', to: ['reviewer'], body: { goal: 'check the totals' } });
-const messages = decode(text);              // throws with a line number if the text is malformed
-resolve({ $ref: '1.goal' }, messages);      // 'check the totals'
+const thread = [{ act: 'ask', id: '1', to: ['reviewer'], body: { goal: 'check the totals' } }];
+const reply = await yourModel(encode(thread));
+
+const r = read(reply, thread);
+if (!r.ok) await yourModel(r.retry);         // says which line is wrong and how to fix it
+thread.push(...r.messages);
+
+check(thread);                               // broken replies and references, [] if none
+expand(thread.at(-1), thread);               // references replaced by their values
 ```
 
-Run the tests with `npm test`. They encode and decode 200,000 random threads across two seeded runs and require an exact match. Run the token counts with `npm install`, then `npm run bench`.
+| Function | Use |
+|---|---|
+| `encode(messages)` | Write text. Throws on data that cannot be kept exactly |
+| `decode(text)` | Strict reader. Throws with a line number at the first fault |
+| `read(text, known)` | Reader for raw model replies. Reports faults and never guesses at a value |
+| `check(messages)` | Find broken replies and references |
+| `resolve(ref, messages)` | Look up one reference |
+| `expand(message, messages)` | Replace every reference in a message |
+
+Python has the same functions. Command line:
+
+```
+node cli.mjs encode messages.json
+node cli.mjs check thread.txt
+```
+
+If a field is stranded by a stray blank line, `read` rejects the whole message. Otherwise a line such as `limit: read only` could go missing without anyone noticing.
+
+## Tests
+
+`npm test` needs no packages. `npm run crosscheck` compares the JavaScript and Python codecs on random and damaged text. See [TEST-RESULTS.md](TEST-RESULTS.md) for results, [SPEC.md](SPEC.md) for the format and [CHANGELOG.md](CHANGELOG.md) for upgrades.
 
 ## Security
 
