@@ -17,3 +17,10 @@ export function thread(R) {
     return obj(d - 1); };
   return Array.from({ length: 1 + R(3) }, (_, j) => ({ act: ACTS[R(8)], id: String(j), ...(R(2) && { to: ['a', 'b/c'].slice(R(2)) }), ...(R(2) && { re: String(R(3)) }), ...(R(2) && { from: 'me' }), body: obj(3) }));
 }
+// Threads with no references and plenty of repeated text, for compact.
+export function repeats(R) {
+  const T = ['x'.repeat(15), 'x'.repeat(16), '🎯'.repeat(8), 'do not deploy without approval', 'line one\nline two\nthree', '  padded text here  ', '^12.x looks like a ref', '1234567890123456'];
+  const v = [() => T[R(T.length)], () => T[R(3)], () => R(9), () => ({ in: T[R(T.length)] }), () => [T[R(T.length)]]];
+  return Array.from({ length: 2 + R(5) }, (_, j) => ({ act: 'tell', id: ['m', 'long-identifier-number-'][R(2)] + j, ...(!R(4) && { from: 'a' }), ...(!R(4) && { to: [['x'], ['x', 'y'], ['y', 'x']][R(3)] }),
+    body: Object.fromEntries(Array.from({ length: R(5) }, () => [K[R(K.length)], v[R(v.length)]()])) }));
+}

@@ -52,7 +52,8 @@ function score(arm, t, reply) { // exact typed values. Extra fields are allowed,
   try { arm.strict(reply); out.strict = true; } catch {}
   try {
     const got = arm.loose(reply).find(m => m.re === 'q1'); out.read = !!got;
-    const { body } = expand({ ...got, body: got.body ?? {} }, t.msgs);
+    // expand checks headers, so pass only the body. A bad optional field such as to is not a wrong answer
+    const { body } = expand({ act: 'done', id: 'r1', body: got.body ?? {} }, t.msgs);
     out.correct = got.act === 'done' && Object.entries(t.want).every(([k, v]) => same(sorted(body[k]), sorted(v)));
   } catch (e) { out.why = e.message; }
   return out;
@@ -83,7 +84,8 @@ function selfTest() { // a perfect answer must score, and a damaged one must not
     const reply = want => arm.write({ act: 'done', id: 'r1', re: 'q1', body: want });
     const good = score(arm, t, reply(t.want)), [k, v] = Object.entries(t.want)[n % Object.keys(t.want).length];
     const bad = score(arm, t, reply({ ...t.want, [k]: typeof v === 'number' ? v + 1 : typeof v === 'boolean' ? !v : Array.isArray(v) ? [...v, 'x'] : v + 'x' }));
-    if (!good.strict || !good.correct || bad.correct || score(arm, t, 'Sorry, no.').read) throw Error(`self-test failed on ${t.kind}`);
+    const loose = arm !== ARMS.json || score(arm, t, JSON.stringify({ act: 'done', id: 'r1', re: 'q1', to: 'lead', body: t.want })).correct;
+    if (!loose || !good.strict || !good.correct || bad.correct || score(arm, t, 'Sorry, no.').read) throw Error(`self-test failed on ${t.kind}`);
     n++;
   }
   console.log(`ok: trial scoring accepts ${n} right answers and rejects ${n} wrong ones`);

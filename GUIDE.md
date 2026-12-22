@@ -4,7 +4,7 @@ This takes about 10 minutes. You need Node.js 18 or later, or Python 3.9 or late
 
 ## 1. Get the files
 
-Unzip `plainwire-0.3.0.zip`, or clone the repository:
+Unzip `plainwire-0.4.0.zip`, or clone the repository:
 
 ```
 git clone https://github.com/dmarkmunro/plainwire.git
@@ -17,7 +17,7 @@ cd plainwire
 npm test
 ```
 
-You should see five lines that start with `ok:`. The tests need no packages and take under a minute.
+You should see six lines that start with `ok:`. The tests need no packages and take under a minute.
 
 ## 2. Add it to your project
 
@@ -168,6 +168,33 @@ Use `--n 10` first to confirm the setup. Replies are saved in `trial-results.jso
 | `duplicate id` | Give every message in the thread a new id |
 | `unsafe number` or `numeric precision loss` | Put the value in double quotes |
 | `Cannot use import statement outside a module` | Rename the file to end in `.mjs` |
+
+## Reuse repeated text and look up fields quickly
+
+For a batch of messages without existing references, use the following commands in the unpacked folder.
+
+```sh
+node cli.mjs compact messages.json > thread.pw
+node cli.mjs check thread.pw
+node cli.mjs expand thread.pw > restored.json
+```
+
+The output is an array of messages with explicit bodies. Use decode to retain references. Use expand to restore literal values. Ordinary encode never introduces references.
+
+```js
+import {compact, prepare, encode} from './plainwire.mjs';
+const context = 'Only review files in the approved project folder.';
+const batch = ['a','b'].map(id => ({act:'ask', id, to:['reviewer'], body:{context}}));
+const packed = compact(batch);
+console.log(encode(packed)); // second context is ^a.context
+const thread = prepare(packed);
+console.log(thread.resolve({$ref:'b.context'}));
+console.log(packed.map(m => thread.expand(m)));
+```
+
+Python offers the same operations through plainwire.compact(batch), plainwire.prepare(packed), thread.resolve(ref) and thread.expand(message). The prepared index borrows its input. Treat messages and resolved objects as read-only, and rebuild the index after changes. Use check separately to inspect replies and references.
+
+Compact mode only shares identical top-level strings of at least 16 UTF-16 code units with simple field names when the reference is shorter in bytes. Sender and ordered recipient list must match. It requires a complete reference-free thread within the normal limits. Keep each batch within one authorized conversation and ensure recipients can access earlier messages. Do not compact independently delivered messages or mix trust boundaries. Count tokens on your own workload before estimating costs. No model has been tested on compact messages yet.
 
 ## Keep it safe
 

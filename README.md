@@ -2,7 +2,7 @@
 
 A compact message format for AI agents, written in plain words.
 
-![Plainwire 0.3. Two AI agents joined by many strands of light that narrow into one beam. 38% fewer tokens than minified JSON across four benchmark examples, instructions not included.](plainwire.png)
+![Plainwire 0.4. Two AI agents joined by many strands of light that narrow into one beam. 38% fewer tokens than minified JSON across four benchmark examples, instructions not included.](plainwire.png)
 
 ```
 ask 1 >reviewer
@@ -18,9 +18,11 @@ sure: 0.9
 src: reproduced on Safari 18, gone after fix
 ```
 
+**New in 0.4.0:** `prepare` speeds up repeated lookups and `compact` shares repeated text across messages. Wire 0.2 readers can read both. See the [guide](GUIDE.md) and [results](TEST-RESULTS.md).
+
 People can read it, software can check it and it takes fewer tokens than JSON.
 
-**Status:** package 0.3.0, wire format 0.2, experimental. The format may change.
+**Status:** package 0.4.0, wire format 0.2, experimental. The format may change.
 
 **Start here:** [GUIDE.md](GUIDE.md) covers installing it, teaching it to an agent and sending your first message.
 
@@ -46,14 +48,15 @@ The agent also needs instructions. [MINI.md](MINI.md) costs 169 tokens each time
 
 ## Accuracy so far
 
-Two small trials on one model, Claude Haiku, 40 tasks each. The second used new tasks.
+Three small trials on one model, Claude Haiku, 40 new tasks each.
 
 | Correct answers | Plainwire | JSON |
 |---|---:|---:|
 | Trial 1 | 34/40 | 38/40 |
-| Trial 2, after fixing the instructions and test wording | 40/40 | 40/40 |
+| Trial 2, with a sample header and fairer test wording | 40/40 | 40/40 |
+| Trial 3, fairer test wording only | 40/40 | 40/40 |
 
-In trial 1, five Plainwire replies had an unreadable header, all from one session. The answers in them were right. MINI.md now includes a sample header, and every reply in trial 2 was readable. This does not show that the formats are equally accurate. The tasks were easy enough for perfect scores, only one model was used and other compact formats have lost accuracy in a [published benchmark](https://arxiv.org/abs/2605.29676), about 9 points for TOON and up to 14 for TRON. See [TEST-RESULTS.md](TEST-RESULTS.md) for the method. Measure it on your model:
+In trial 1, five Plainwire replies had an unreadable header, all from one session. The answers in them were right. The test wording was the likely cause, because every reply was readable once it changed, with or without a sample header. MINI.md keeps the sample header. This does not show that the formats are equally accurate. The tasks were easy enough for perfect scores, only one model was used and other compact formats have lost accuracy in a [published benchmark](https://arxiv.org/abs/2605.29676), about 9 points for TOON and up to 14 for TRON. See [TEST-RESULTS.md](TEST-RESULTS.md) for the method. Measure it on your model:
 
 ```
 ANTHROPIC_API_KEY=... node trial.mjs --model <name> --n 100
@@ -92,8 +95,11 @@ expand(thread.at(-1), thread);               // references replaced by their val
 | `check(messages)` | Find broken replies and references |
 | `resolve(ref, messages)` | Look up one reference |
 | `expand(message, messages)` | Replace every reference in a message |
+| `prepare(messages)` | Index a thread once for many `resolve` and `expand` calls |
+| `compact(messages)` | Replace repeated text with references |
+| `parseMessages(text)` | Read JSON messages. Rejects duplicate keys and numbers that would change. JavaScript only |
 
-Python has the same functions. Command line:
+Python has the same functions unless noted. Command line:
 
 ```
 node cli.mjs encode messages.json

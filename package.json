@@ -1,6 +1,6 @@
 {
   "name": "plainwire",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A compact message format for AI agents, written in plain words",
   "type": "module",
   "exports": {
@@ -17,17 +17,22 @@
     "plainwire.mjs",
     "plainwire.d.ts",
     "cli.mjs",
+    "performance.mjs",
     "GUIDE.md",
     "PRIMER.md",
     "MINI.md",
     "SPEC.md",
-    "vectors.json"
+    "vectors.json",
+    "TEST-RESULTS.md",
+    "RESULTS-0.3.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node regression.mjs && node interoperability.mjs && node trial.mjs --self-test && node test.mjs && node test.mjs --varied",
-    "crosscheck": "python3 python/test_plainwire.py && node crosscheck.mjs",
+    "test": "node regression.mjs && node interoperability.mjs && node trial.mjs --self-test && node test.mjs && node test.mjs --varied && node upgrade.test.mjs",
+    "crosscheck": "python3 python/test_plainwire.py && python3 python/test_upgrade.py && node crosscheck.mjs",
     "bench": "node bench.mjs",
-    "trial": "node trial.mjs"
+    "trial": "node trial.mjs",
+    "performance": "node performance.mjs"
   },
   "repository": {
     "type": "git",

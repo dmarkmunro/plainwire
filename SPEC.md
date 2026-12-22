@@ -1,6 +1,6 @@
 # Plainwire wire format 0.2
 
-This page is for people writing software that reads or writes Plainwire. Agents only need [PRIMER.md](PRIMER.md). Package 0.3.0 uses this format unchanged.
+This page is for people writing software that reads or writes Plainwire. Agents only need [PRIMER.md](PRIMER.md). Package 0.4.0 uses this format unchanged.
 
 [vectors.json](vectors.json) holds the test cases. An implementation conforms if it decodes every valid text to the listed messages, encodes those messages to the listed canonical text and rejects every invalid text.
 

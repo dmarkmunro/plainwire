@@ -30,3 +30,9 @@ export function resolve(ref: Ref, messages: MessageInput[]): Value;
 export function expand(message: MessageInput, messages: MessageInput[]): Message;
 /** Find broken replies and references in a thread. */
 export function check(messages: MessageInput[]): Problem[];
+export function parseMessages(text: string): MessageInput | MessageInput[];
+export function compact(input: MessageInput | MessageInput[]): Message[];
+export function prepare(messages: MessageInput[]): Readonly<{
+  resolve(ref: Ref): Value;
+  expand(message: MessageInput): Message;
+}>;

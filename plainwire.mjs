@@ -1,4 +1,4 @@
-// Plainwire reference codec, package 0.3.0. Reads and writes wire format 0.2. No dependencies.
+// Plainwire reference codec, package 0.4.0. Reads and writes wire format 0.2. No dependencies.
 // Node 18+ or any modern browser.
 // Message model: { act, id, to?: string[], re?: id, from?: string, body?: object }
 // A reference to an earlier message is { $ref: "12.cause" }, written ^12.cause
@@ -55,7 +55,7 @@ function parseNumber(s) {
   return n;
 }
 // Inspect JSON before parsing loses duplicate keys or rounds numbers.
-function json(s) {
+function json(s, depthLimit = LIMITS.depth) {
   const stack = [];
   const tokens = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?|[{}\[\]:]|true|false|null|[,\s]+/gy;
   let t, prev;
@@ -63,7 +63,7 @@ function json(s) {
     const v = t[0];
     if (/^[,\s]/.test(v)) continue;
     if (v === '{' || v === '[') {
-      if (stack.length >= LIMITS.depth) throw Error('depth limit exceeded');
+      if (stack.length >= depthLimit) throw Error('depth limit exceeded');
       stack.push(new Set());
     } else if (v === '}' || v === ']') stack.pop();
     else if (v === ':' && prev?.startsWith('"')) {
@@ -257,7 +257,7 @@ function follow(ref, index) {
     if (seen.has(v.$ref)) throw new Error(`circular reference ^${v.$ref}`); seen.add(v.$ref);
     const [id, ...path] = v.$ref.split('.'), msg = index.get(id);
     if (!msg) throw new Error(`no message ${id}`);
-    v = path.reduce((o, k) => isObj(o) && Object.hasOwn(o, k) ? o[k] : undefined, msg.body);
+    v = path.reduce((o, k) => isObj(o) && Object.hasOwn(o, k) ? o[k] : undefined, msg.body ?? {});
     if (v === undefined) throw new Error(`nothing at ^${ref.$ref}`);
   }
   return v;
@@ -269,7 +269,10 @@ export function resolve(ref, msgs) { // look up { $ref } in the thread; follows 
 // Return a copy of msg with every reference replaced by its value. The result is capped at the
 // message limit, so a few short references cannot grow into gigabytes.
 export function expand(msg, msgs) {
-  const index = indexOf(msgs), open = new Set(); let size = 0;
+  return expandIndexed(msg, indexOf(msgs));
+}
+function expandIndexed(msg, index) {
+  const open = new Set(); let size = 0;
   const spend = n => { if ((size += n) > LIMITS.messageBytes) throw Error('expanded message exceeds byte limit'); };
   const walk = (v, depth) => {
     if (depth > LIMITS.depth + 1) throw Error('depth limit exceeded');
@@ -288,7 +291,9 @@ export function expand(msg, msgs) {
     for (const [k, x] of Object.entries(v)) { spend(utf8.encode(k).length); put(o, k, walk(x, depth + 1)); }
     return o;
   };
-  return { ...msg, body: walk(msg.body ?? {}, 0) };
+  const result = { ...msg, body: walk(msg.body ?? {}, 0) };
+  encode(result); // enforce actual wire bytes and nesting after substitution
+  return result;
 }
 
 // Check links across a whole thread. Returns a list of problems, empty when the thread is sound.
@@ -384,4 +389,45 @@ export function read(text, known = []) {
     }
   }
   return done();
+}
+
+// Validate numeric literals and duplicate keys before JSON.parse loses information.
+export function parseMessages(text) {
+  if (typeof text !== 'string') throw Error('expected JSON text');
+  const input = json(text, LIMITS.depth + 3); // thread, message, body
+  encode(input);
+  return input;
+}
+
+// Borrow the thread. Treat it and returned reference targets as read-only.
+export function prepare(messages) {
+  const index = indexOf(messages);
+  return Object.freeze({
+    resolve: ref => follow(ref, index),
+    expand: msg => expandIndexed(msg, index)
+  });
+}
+
+// Keep source fields literal. References only point backwards within one route.
+export function compact(input) {
+  const messages = decode(encode(input)), routes = new Map();
+  const literal = v => {
+    if (isRef(v)) throw Error('compact requires reference-free input');
+    if (v && typeof v === 'object') Object.values(v).forEach(literal);
+  };
+  for (const msg of messages) {
+    literal(msg.body);
+    const route = JSON.stringify([msg.from, msg.to]);
+    if (!routes.has(route)) routes.set(route, new Map());
+    const seen = routes.get(route), pending = [];
+    for (const [key, value] of Object.entries(msg.body)) {
+      if (!KEY.test(key) || typeof value !== 'string' || value.length < 16) continue;
+      const target = seen.get(value);
+      if (target && target.length + 1 < utf8.encode(value).length)
+        msg.body[key] = { $ref: target };
+      else if (!target) pending.push([value, msg.id + '.' + key]);
+    }
+    for (const [value, path] of pending) seen.set(value, path);
+  }
+  return messages;
 }
