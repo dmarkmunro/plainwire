@@ -24,7 +24,7 @@ People can read it, software can check it and it takes fewer tokens than JSON.
 
 **Status:** package 0.4.0, wire format 0.2, experimental. The format may change.
 
-**Start here:** [GUIDE.md](GUIDE.md) covers installing it, teaching it to an agent and sending your first message.
+**Start here:** [GUIDE.md](GUIDE.md) covers installing it, teaching it to an agent and sending your first message. [How Plainwire works](How-Plainwire-Works.pdf) (PDF) explains it step by step, starting with a one-page summary.
 
 ## When it pays off
 
