@@ -49,7 +49,7 @@ An agent only knows Plainwire while the instructions are in its context. Choose 
 
 | File | Tokens | Use it when |
 |---|---:|---|
-| `MINI.md` | 159 | You control the system prompt |
+| `MINI.md` | 169 | You control the system prompt |
 | `PRIMER.md` | 530 | The agent makes mistakes with MINI.md, or reads an `AGENTS.md` file |
 
 Do this for every agent that will read or write messages.
@@ -146,7 +146,7 @@ Run these in the `plainwire` folder:
 
 ## 6. Test it before you rely on it
 
-Plainwire has not been shown to be as accurate as JSON. Try it on your own messages first with `stats`, then measure your model. This makes 200 paid API calls:
+Small trials on one model look promising, but they do not show that Plainwire is as accurate as JSON. Try it on your own messages first with `stats`, then measure your model. This makes 200 paid API calls:
 
 ```
 export ANTHROPIC_API_KEY=your-key

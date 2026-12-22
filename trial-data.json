@@ -1,0 +1,2202 @@
+{
+ "model": "Claude Haiku",
+ "date": "2026-12-22",
+ "trials": [
+  {
+   "trial": 1,
+   "seed": 20261222,
+   "results": [
+    {
+     "i": 1,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Depot 9",
+       "Central"
+      ],
+      "count": 2,
+      "total_ms": 461
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Depot 9, Central\ncount: 2\ntotal_ms: 461\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Depot 9\",\"Central\"],\"count\":2,\"total_ms\":461}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 2,
+     "kind": "stock",
+     "want": {
+      "total_cents": 19575,
+      "in_stock": [
+       "0026",
+       "0022",
+       "0017",
+       "0015",
+       "0011",
+       "0021"
+      ],
+      "first_code": "0000"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 19575\nin_stock[]: \"0026\", \"0022\", \"0017\", \"0015\", \"0011\", \"0021\"\nfirst_code: \"0000\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":19575,\"in_stock\":[\"0026\",\"0022\",\"0017\",\"0015\",\"0011\",\"0021\"],\"first_code\":\"0000\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 3,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "owner",
+       "reviewer"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: owner, reviewer\nlimit: do not deploy without every approval\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"owner\",\"reviewer\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 4,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "api",
+        "version": "2.20",
+        "errors": 20
+       },
+       {
+        "service": "mail, bulk",
+        "version": "2.20",
+        "errors": 19
+       },
+       {
+        "service": "web",
+        "version": "1.10",
+        "errors": 1
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n api,\"2.20\",20\n \"mail, bulk\",\"2.20\",19\n web,\"1.10\",1\nworst: api\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"api\",\"version\":\"2.20\",\"errors\":20},{\"service\":\"mail, bulk\",\"version\":\"2.20\",\"errors\":19},{\"service\":\"web\",\"version\":\"1.10\",\"errors\":1}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 5,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "North, East",
+       "South"
+      ],
+      "count": 2,
+      "total_ms": 536
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: \"North, East\", South\ncount: 2\ntotal_ms: 536\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"North, East\",\"South\"],\"count\":2,\"total_ms\":536}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 6,
+     "kind": "stock",
+     "want": {
+      "total_cents": 13175,
+      "in_stock": [
+       "0012",
+       "0026",
+       "0025"
+      ],
+      "first_code": "0012"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 13175\nin_stock[]: \"0012\", \"0026\", \"0025\"\nfirst_code: \"0012\"\nsure: 1\nsrc: \"items[code,qty,cents]\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":13175,\"in_stock\":[\"0012\",\"0026\",\"0025\"],\"first_code\":\"0012\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 7,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security\nlimit: no deploy until all approvals are granted\nsure: 1\nsrc: \"approvals[role,granted]\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 8,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "api",
+        "version": "2.20",
+        "errors": 47
+       },
+       {
+        "service": "mail, bulk",
+        "version": "4.10",
+        "errors": 17
+       },
+       {
+        "service": "queue",
+        "version": "1.30",
+        "errors": 37
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n api,\"2.20\",47\n \"mail, bulk\",\"4.10\",17\n queue,\"1.30\",37\nworst: api\nsure: 1\nsrc: \"notes\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"api\",\"version\":\"2.20\",\"errors\":47},{\"service\":\"mail, bulk\",\"version\":\"4.10\",\"errors\":17},{\"service\":\"queue\",\"version\":\"1.30\",\"errors\":37}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 9,
+     "kind": "filter",
+     "want": {
+      "names": [],
+      "count": 0,
+      "total_ms": 0
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]:\ncount: 0\ntotal_ms: 0\nsure: 1\nsrc: \"sites[site,ms,enabled]\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[],\"count\":0,\"total_ms\":0}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 10,
+     "kind": "stock",
+     "want": {
+      "total_cents": 11250,
+      "in_stock": [
+       "0023",
+       "0028"
+      ],
+      "first_code": "0008"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 11250\nin_stock[]: \"0023\", \"0028\"\nfirst_code: \"0023\"\nsure: 1\nsrc: \"items[code,qty,cents]\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": false
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":11250,\"in_stock\":[\"0023\",\"0028\"],\"first_code\":\"0023\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": false
+     }
+    },
+    {
+     "i": 11,
+     "kind": "approvals",
+     "want": {
+      "deploy": true,
+      "missing": [],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: true\nmissing[]:\nlimit: do not deploy without every approval\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":true,\"missing\":[],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 12,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "api",
+        "version": "1.10",
+        "errors": 18
+       },
+       {
+        "service": "mail, bulk",
+        "version": "3.10",
+        "errors": 37
+       },
+       {
+        "service": "queue",
+        "version": "3.10",
+        "errors": 21
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n api,\"1.10\",18\n \"mail, bulk\",\"3.10\",37\n queue,\"3.10\",21\nworst: \"mail, bulk\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"api\",\"version\":\"1.10\",\"errors\":18},{\"service\":\"mail, bulk\",\"version\":\"3.10\",\"errors\":37},{\"service\":\"queue\",\"version\":\"3.10\",\"errors\":21}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 13,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Depot 9"
+      ],
+      "count": 1,
+      "total_ms": 295
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Depot 9\ncount: 1\ntotal_ms: 295\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Depot 9\"],\"count\":1,\"total_ms\":295}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 14,
+     "kind": "stock",
+     "want": {
+      "total_cents": 3975,
+      "in_stock": [
+       "0011",
+       "0007",
+       "0015",
+       "0003",
+       "0016",
+       "0013"
+      ],
+      "first_code": "0011"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 3975\nin_stock[]: \"0011\", \"0007\", \"0015\", \"0003\", \"0016\", \"0013\"\nfirst_code: \"0011\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":3975,\"in_stock\":[\"0011\",\"0007\",\"0015\",\"0003\",\"0016\",\"0013\"],\"first_code\":\"0011\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 15,
+     "kind": "approvals",
+     "want": {
+      "deploy": true,
+      "missing": [],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: true\nmissing[]:\nlimit: do not deploy without every approval\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":true,\"missing\":[],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 16,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "queue",
+        "version": "4.20",
+        "errors": 6
+       },
+       {
+        "service": "search",
+        "version": "1.10",
+        "errors": 6
+       },
+       {
+        "service": "web",
+        "version": "1.10",
+        "errors": 36
+       }
+      ],
+      "worst": "web"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n queue,\"4.20\",6\n search,\"1.10\",6\n web,\"1.10\",36\nworst: web\nsure: 1\nsrc: notes\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"queue\",\"version\":\"4.20\",\"errors\":6},{\"service\":\"search\",\"version\":\"1.10\",\"errors\":6},{\"service\":\"web\",\"version\":\"1.10\",\"errors\":36}],\"worst\":\"web\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 17,
+     "kind": "filter",
+     "want": {
+      "names": [],
+      "count": 0,
+      "total_ms": 0
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]:\ncount: 0\ntotal_ms: 0\nsure: 1\nsrc: sites\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[],\"count\":0,\"total_ms\":0}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 18,
+     "kind": "stock",
+     "want": {
+      "total_cents": 6450,
+      "in_stock": [
+       "0009",
+       "0016"
+      ],
+      "first_code": "0009"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 6450\nin_stock[]: \"0009\", \"0016\"\nfirst_code: \"0009\"\nsure: 1\nsrc: items\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":6450,\"in_stock\":[\"0009\",\"0016\"],\"first_code\":\"0009\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 19,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security",
+       "owner",
+       "legal"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security, owner, legal\nlimit: do not deploy without every approval\nsure: 1\nsrc: approvals, limit\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\",\"owner\",\"legal\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 20,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "search",
+        "version": "3.20",
+        "errors": 5
+       },
+       {
+        "service": "api",
+        "version": "2.30",
+        "errors": 2
+       },
+       {
+        "service": "web",
+        "version": "2.10",
+        "errors": 22
+       }
+      ],
+      "worst": "web"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n search,\"3.20\",5\n api,\"2.30\",2\n web,\"2.10\",22\nworst: web\nsure: 1\nsrc: notes\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"search\",\"version\":\"3.20\",\"errors\":5},{\"service\":\"api\",\"version\":\"2.30\",\"errors\":2},{\"service\":\"web\",\"version\":\"2.10\",\"errors\":22}],\"worst\":\"web\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 21,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Harbour",
+       "Mill",
+       "South",
+       "Hill, Upper"
+      ],
+      "count": 4,
+      "total_ms": 927
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Harbour, Mill, South, \"Hill, Upper\"\ncount: 4\ntotal_ms: 927\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Harbour\",\"Mill\",\"South\",\"Hill, Upper\"],\"count\":4,\"total_ms\":927}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 22,
+     "kind": "stock",
+     "want": {
+      "total_cents": 7900,
+      "in_stock": [
+       "0010",
+       "0008",
+       "0021"
+      ],
+      "first_code": "0016"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 7900\nin_stock[]: \"0010\", \"0008\", \"0021\"\nfirst_code: \"0016\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":7900,\"in_stock\":[\"0010\",\"0008\",\"0021\"],\"first_code\":\"0010\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": false
+     }
+    },
+    {
+     "i": 23,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security\nlimit: no deploy until all approvals are granted\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 24,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "mail, bulk",
+        "version": "3.20",
+        "errors": 26
+       },
+       {
+        "service": "web",
+        "version": "2.20",
+        "errors": 8
+       },
+       {
+        "service": "queue",
+        "version": "1.30",
+        "errors": 1
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n \"mail, bulk\",\"3.20\",26\n web,\"2.20\",8\n queue,\"1.30\",1\nworst: \"mail, bulk\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"mail, bulk\",\"version\":\"3.20\",\"errors\":26},{\"service\":\"web\",\"version\":\"2.20\",\"errors\":8},{\"service\":\"queue\",\"version\":\"1.30\",\"errors\":1}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 25,
+     "kind": "filter",
+     "want": {
+      "names": [],
+      "count": 0,
+      "total_ms": 0
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]:\ncount: 0\ntotal_ms: 0\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[],\"count\":0,\"total_ms\":0}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 26,
+     "kind": "stock",
+     "want": {
+      "total_cents": 16225,
+      "in_stock": [
+       "0004",
+       "0026",
+       "0027",
+       "0014"
+      ],
+      "first_code": "0004"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 16225\nin_stock[]: \"0004\", \"0026\", \"0027\", \"0014\"\nfirst_code: \"0004\"\nsure: 1\nsrc: items in q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":16225,\"in_stock\":[\"0004\",\"0026\",\"0027\",\"0014\"],\"first_code\":\"0004\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 27,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "owner"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: owner\nlimit: do not deploy without every approval\nsure: 1\nsrc: pass q1 from lead, approvals table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"owner\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 28,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "search",
+        "version": "3.30",
+        "errors": 37
+       },
+       {
+        "service": "mail, bulk",
+        "version": "3.20",
+        "errors": 12
+       },
+       {
+        "service": "web",
+        "version": "2.10",
+        "errors": 22
+       }
+      ],
+      "worst": "search"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n search,\"3.30\",37\n \"mail, bulk\",\"3.20\",12\n web,\"2.10\",22\nworst: search\nsure: 1\nsrc: notes in q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"search\",\"version\":\"3.30\",\"errors\":37},{\"service\":\"mail, bulk\",\"version\":\"3.20\",\"errors\":12},{\"service\":\"web\",\"version\":\"2.10\",\"errors\":22}],\"worst\":\"search\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 29,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "South",
+       "Hill, Upper"
+      ],
+      "count": 2,
+      "total_ms": 591
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: South, \"Hill, Upper\"\ncount: 2\ntotal_ms: 591\nsure: 1\nsrc: sites table in q1, threshold 100\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"South\",\"Hill, Upper\"],\"count\":2,\"total_ms\":591}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 30,
+     "kind": "stock",
+     "want": {
+      "total_cents": 9375,
+      "in_stock": [
+       "0004",
+       "0010",
+       "0002"
+      ],
+      "first_code": "0004"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 9375\nin_stock[]: \"0004\", \"0010\", \"0002\"\nfirst_code: \"0004\"\nsure: 1\nsrc: items in q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":9375,\"in_stock\":[\"0004\",\"0010\",\"0002\"],\"first_code\":\"0004\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 31,
+     "kind": "approvals",
+     "want": {
+      "deploy": true,
+      "missing": [],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "act done, id r1, re q1\ndeploy: true\nmissing[]:\nlimit: no deploy until all approvals are granted\nsure: 1\nsrc: ^q1.approvals\n\n",
+      "strict": false,
+      "read": false,
+      "correct": false,
+      "why": "no message"
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"deploy\":true,\"missing\":[],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 32,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "web",
+        "version": "3.10",
+        "errors": 7
+       },
+       {
+        "service": "queue",
+        "version": "1.20",
+        "errors": 24
+       },
+       {
+        "service": "search",
+        "version": "1.20",
+        "errors": 11
+       }
+      ],
+      "worst": "queue"
+     },
+     "plainwire": {
+      "text": "act done, id r1, re q1\nrows[service,version,errors]:\n web,\"3.10\",7\n queue,\"1.20\",24\n search,\"1.20\",11\nworst: queue\nsure: 1\nsrc: ^q1.notes\n\n",
+      "strict": false,
+      "read": false,
+      "correct": false,
+      "why": "no message"
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"worker\"],\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"web\",\"version\":\"3.10\",\"errors\":7},{\"service\":\"queue\",\"version\":\"1.20\",\"errors\":24},{\"service\":\"search\",\"version\":\"1.20\",\"errors\":11}],\"worst\":\"queue\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 33,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "South",
+       "North, East",
+       "Harbour",
+       "Hill, Upper",
+       "Central",
+       "Depot 9"
+      ],
+      "count": 6,
+      "total_ms": 1189
+     },
+     "plainwire": {
+      "text": "act done, id r1, re q1\nnames[]: South, \"North, East\", Harbour, \"Hill, Upper\", Central, \"Depot 9\"\ncount: 6\ntotal_ms: 1189\nsure: 1\nsrc: ^q1.sites\n\n",
+      "strict": false,
+      "read": false,
+      "correct": false,
+      "why": "no message"
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"worker\"],\"re\":\"q1\",\"body\":{\"names\":[\"South\",\"North, East\",\"Harbour\",\"Hill, Upper\",\"Central\",\"Depot 9\"],\"count\":6,\"total_ms\":1189}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 34,
+     "kind": "stock",
+     "want": {
+      "total_cents": 13925,
+      "in_stock": [
+       "0018",
+       "0019",
+       "0020",
+       "0003",
+       "0012",
+       "0013"
+      ],
+      "first_code": "0018"
+     },
+     "plainwire": {
+      "text": "act done, id r1, re q1\ntotal_cents: 13925\nin_stock[]: \"0018\", \"0019\", \"0020\", \"0003\", \"0012\", \"0013\"\nfirst_code: \"0018\"\nsure: 1\nsrc: ^q1.items\n\n",
+      "strict": false,
+      "read": false,
+      "correct": false,
+      "why": "no message"
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"worker\"],\"re\":\"q1\",\"body\":{\"total_cents\":13925,\"in_stock\":[\"0018\",\"0019\",\"0020\",\"0003\",\"0012\",\"0013\"],\"first_code\":\"0018\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 35,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "reviewer"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "act done, id r1, re q1\ndeploy: false\nmissing[]: reviewer\nlimit: do not deploy without every approval\nsure: 1\nsrc: ^q1.approvals\n\n",
+      "strict": false,
+      "read": false,
+      "correct": false,
+      "why": "no message"
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"reviewer\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 36,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "web",
+        "version": "3.20",
+        "errors": 17
+       },
+       {
+        "service": "api",
+        "version": "3.20",
+        "errors": 49
+       },
+       {
+        "service": "mail, bulk",
+        "version": "1.20",
+        "errors": 9
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n web,\"3.20\",17\n api,\"3.20\",49\n \"mail, bulk\",\"1.20\",9\nworst: api\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"web\",\"version\":\"3.20\",\"errors\":17},{\"service\":\"api\",\"version\":\"3.20\",\"errors\":49},{\"service\":\"mail, bulk\",\"version\":\"1.20\",\"errors\":9}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 37,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "West",
+       "Harbour"
+      ],
+      "count": 2,
+      "total_ms": 576
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: West, Harbour\ncount: 2\ntotal_ms: 576\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"West\",\"Harbour\"],\"count\":2,\"total_ms\":576}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 38,
+     "kind": "stock",
+     "want": {
+      "total_cents": 16725,
+      "in_stock": [
+       "0009",
+       "0007",
+       "0001",
+       "0002",
+       "0012",
+       "0013"
+      ],
+      "first_code": "0009"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 16725\nin_stock[]: \"0009\", \"0007\", \"0001\", \"0002\", \"0012\", \"0013\"\nfirst_code: \"0009\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":16725,\"in_stock\":[\"0009\",\"0007\",\"0001\",\"0002\",\"0012\",\"0013\"],\"first_code\":\"0009\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 39,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "legal"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: legal\nlimit: no deploy until all approvals are granted\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"legal\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 40,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "queue",
+        "version": "1.10",
+        "errors": 3
+       },
+       {
+        "service": "mail, bulk",
+        "version": "4.10",
+        "errors": 24
+       },
+       {
+        "service": "search",
+        "version": "1.10",
+        "errors": 13
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n queue,\"1.10\",3\n \"mail, bulk\",\"4.10\",24\n search,\"1.10\",13\nworst: \"mail, bulk\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"queue\",\"version\":\"1.10\",\"errors\":3},{\"service\":\"mail, bulk\",\"version\":\"4.10\",\"errors\":24},{\"service\":\"search\",\"version\":\"1.10\",\"errors\":13}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "seed": 20261223,
+   "results": [
+    {
+     "i": 1,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "North, East",
+       "Mill",
+       "South"
+      ],
+      "count": 3,
+      "total_ms": 744
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: \"North, East\", Mill, South\ncount: 3\ntotal_ms: 744\nsure: 1\nsrc: sites table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"North, East\",\"Mill\",\"South\"],\"count\":3,\"total_ms\":744}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 2,
+     "kind": "stock",
+     "want": {
+      "total_cents": 5575,
+      "in_stock": [
+       "0006",
+       "0026",
+       "0022",
+       "0003"
+      ],
+      "first_code": "0006"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 5575\nin_stock[]: \"0006\", \"0026\", \"0022\", \"0003\"\nfirst_code: \"0006\"\nsure: 1\nsrc: items table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":5575,\"in_stock\":[\"0006\",\"0026\",\"0022\",\"0003\"],\"first_code\":\"0006\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 3,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security",
+       "owner"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security, owner\nlimit: do not deploy without every approval\nsure: 1\nsrc: approvals table and limit from lead\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\",\"owner\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 4,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "mail, bulk",
+        "version": "4.20",
+        "errors": 27
+       },
+       {
+        "service": "api",
+        "version": "3.30",
+        "errors": 42
+       },
+       {
+        "service": "search",
+        "version": "1.10",
+        "errors": 11
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n \"mail, bulk\",\"4.20\",27\n api,\"3.30\",42\n search,\"1.10\",11\nworst: api\nsure: 1\nsrc: notes\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"mail, bulk\",\"version\":\"4.20\",\"errors\":27},{\"service\":\"api\",\"version\":\"3.30\",\"errors\":42},{\"service\":\"search\",\"version\":\"1.10\",\"errors\":11}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 5,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Mill",
+       "South",
+       "North, East"
+      ],
+      "count": 3,
+      "total_ms": 440
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Mill, South, \"North, East\"\ncount: 3\ntotal_ms: 440\nsure: 1\nsrc: sites table\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Mill\",\"South\",\"North, East\"],\"count\":3,\"total_ms\":440}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 6,
+     "kind": "stock",
+     "want": {
+      "total_cents": 9775,
+      "in_stock": [
+       "0009",
+       "0013",
+       "0003",
+       "0012"
+      ],
+      "first_code": "0027"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 9775\nin_stock[]: \"0009\", \"0013\", \"0003\", \"0012\"\nfirst_code: \"0027\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":9775,\"in_stock\":[\"0009\",\"0013\",\"0003\",\"0012\"],\"first_code\":\"0027\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 7,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security",
+       "reviewer"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security, reviewer\nlimit: do not deploy without every approval\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\",\"reviewer\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 8,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "web",
+        "version": "1.30",
+        "errors": 34
+       },
+       {
+        "service": "search",
+        "version": "1.20",
+        "errors": 19
+       },
+       {
+        "service": "queue",
+        "version": "1.30",
+        "errors": 38
+       }
+      ],
+      "worst": "queue"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n web,\"1.30\",34\n search,\"1.20\",19\n queue,\"1.30\",38\nworst: queue\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"web\",\"version\":\"1.30\",\"errors\":34},{\"service\":\"search\",\"version\":\"1.20\",\"errors\":19},{\"service\":\"queue\",\"version\":\"1.30\",\"errors\":38}],\"worst\":\"queue\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 9,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Harbour",
+       "Depot 9",
+       "Hill, Upper",
+       "Central"
+      ],
+      "count": 4,
+      "total_ms": 1201
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Harbour, Depot 9, \"Hill, Upper\", Central\ncount: 4\ntotal_ms: 1201\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Harbour\",\"Depot 9\",\"Hill, Upper\",\"Central\"],\"count\":4,\"total_ms\":1201}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 10,
+     "kind": "stock",
+     "want": {
+      "total_cents": 8475,
+      "in_stock": [
+       "0007",
+       "0004",
+       "0021",
+       "0027"
+      ],
+      "first_code": "0007"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 8475\nin_stock[]: \"0007\", \"0004\", \"0021\", \"0027\"\nfirst_code: \"0007\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":8475,\"in_stock\":[\"0007\",\"0004\",\"0021\",\"0027\"],\"first_code\":\"0007\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 11,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "owner"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 >lead re q1\ndeploy: false\nmissing[]: owner\nlimit: no deploy until all approvals are granted\nsure: 1\nsrc: q1 approvals table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"owner\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 12,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "web",
+        "version": "3.10",
+        "errors": 8
+       },
+       {
+        "service": "mail, bulk",
+        "version": "3.30",
+        "errors": 3
+       },
+       {
+        "service": "queue",
+        "version": "3.30",
+        "errors": 16
+       }
+      ],
+      "worst": "queue"
+     },
+     "plainwire": {
+      "text": "done r1 >lead re q1\nrows[service,version,errors]:\n web,\"3.10\",8\n \"mail, bulk\",\"3.30\",3\n queue,\"3.30\",16\nworst: queue\nsure: 1\nsrc: q1 notes table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"web\",\"version\":\"3.10\",\"errors\":8},{\"service\":\"mail, bulk\",\"version\":\"3.30\",\"errors\":3},{\"service\":\"queue\",\"version\":\"3.30\",\"errors\":16}],\"worst\":\"queue\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 13,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Central",
+       "North, East"
+      ],
+      "count": 2,
+      "total_ms": 304
+     },
+     "plainwire": {
+      "text": "done r1 >lead re q1\nnames[]: Central, \"North, East\"\ncount: 2\ntotal_ms: 304\nsure: 1\nsrc: q1 sites table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Central\",\"North, East\"],\"count\":2,\"total_ms\":304}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 14,
+     "kind": "stock",
+     "want": {
+      "total_cents": 13300,
+      "in_stock": [
+       "0011",
+       "0022",
+       "0027",
+       "0028"
+      ],
+      "first_code": "0025"
+     },
+     "plainwire": {
+      "text": "done r1 >lead re q1\ntotal_cents: 13300\nin_stock[]: \"0011\", \"0022\", \"0027\", \"0028\"\nfirst_code: \"0025\"\nsure: 1\nsrc: q1 items table\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":13300,\"in_stock\":[\"0011\",\"0022\",\"0027\",\"0028\"],\"first_code\":\"0025\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 15,
+     "kind": "approvals",
+     "want": {
+      "deploy": true,
+      "missing": [],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 >lead re q1\ndeploy: true\nmissing[]:\nlimit: no deploy until all approvals are granted\nsure: 1\nsrc: q1 approvals table\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":true,\"missing\":[],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 16,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "api",
+        "version": "1.10",
+        "errors": 31
+       },
+       {
+        "service": "queue",
+        "version": "1.30",
+        "errors": 10
+       },
+       {
+        "service": "mail, bulk",
+        "version": "3.30",
+        "errors": 46
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n api,\"1.10\",31\n queue,\"1.30\",10\n \"mail, bulk\",\"3.30\",46\nworst: \"mail, bulk\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"api\",\"version\":\"1.10\",\"errors\":31},{\"service\":\"queue\",\"version\":\"1.30\",\"errors\":10},{\"service\":\"mail, bulk\",\"version\":\"3.30\",\"errors\":46}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 17,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "South",
+       "Harbour"
+      ],
+      "count": 2,
+      "total_ms": 620
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: South, Harbour\ncount: 2\ntotal_ms: 620\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"South\",\"Harbour\"],\"count\":2,\"total_ms\":620}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 18,
+     "kind": "stock",
+     "want": {
+      "total_cents": 5775,
+      "in_stock": [
+       "0022"
+      ],
+      "first_code": "0022"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 5775\nin_stock[]: \"0022\"\nfirst_code: \"0022\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":5775,\"in_stock\":[\"0022\"],\"first_code\":\"0022\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 19,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "security"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: security\nlimit: do not deploy without every approval\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"security\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 20,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "mail, bulk",
+        "version": "4.10",
+        "errors": 14
+       },
+       {
+        "service": "api",
+        "version": "4.30",
+        "errors": 5
+       },
+       {
+        "service": "search",
+        "version": "2.20",
+        "errors": 48
+       }
+      ],
+      "worst": "search"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n \"mail, bulk\",\"4.10\",14\n api,\"4.30\",5\n search,\"2.20\",48\nworst: search\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"mail, bulk\",\"version\":\"4.10\",\"errors\":14},{\"service\":\"api\",\"version\":\"4.30\",\"errors\":5},{\"service\":\"search\",\"version\":\"2.20\",\"errors\":48}],\"worst\":\"search\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 21,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Harbour",
+       "South"
+      ],
+      "count": 2,
+      "total_ms": 489
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Harbour, South\ncount: 2\ntotal_ms: 489\nsure: 1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Harbour\",\"South\"],\"count\":2,\"total_ms\":489}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 22,
+     "kind": "stock",
+     "want": {
+      "total_cents": 13325,
+      "in_stock": [
+       "0006",
+       "0026",
+       "0022",
+       "0007",
+       "0023"
+      ],
+      "first_code": "0006"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 13325\nin_stock[]: \"0006\", \"0026\", \"0022\", \"0007\", \"0023\"\nfirst_code: \"0006\"\nsure: 1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":13325,\"in_stock\":[\"0006\",\"0026\",\"0022\",\"0007\",\"0023\"],\"first_code\":\"0006\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 23,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "reviewer"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: reviewer\nlimit: do not deploy without every approval\nsure: 1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"reviewer\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 24,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "mail, bulk",
+        "version": "1.20",
+        "errors": 25
+       },
+       {
+        "service": "queue",
+        "version": "1.10",
+        "errors": 11
+       },
+       {
+        "service": "search",
+        "version": "4.20",
+        "errors": 12
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n \"mail, bulk\",\"1.20\",25\n queue,\"1.10\",11\n search,\"4.20\",12\nworst: \"mail, bulk\"\nsure: 1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"mail, bulk\",\"version\":\"1.20\",\"errors\":25},{\"service\":\"queue\",\"version\":\"1.10\",\"errors\":11},{\"service\":\"search\",\"version\":\"4.20\",\"errors\":12}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 25,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Mill"
+      ],
+      "count": 1,
+      "total_ms": 181
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: Mill\ncount: 1\ntotal_ms: 181\nsure: 1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Mill\"],\"count\":1,\"total_ms\":181}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 26,
+     "kind": "stock",
+     "want": {
+      "total_cents": 18700,
+      "in_stock": [
+       "0020",
+       "0010",
+       "0001",
+       "0003",
+       "0013"
+      ],
+      "first_code": "0020"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 18700\nin_stock[]: \"0020\", \"0010\", \"0001\", \"0003\", \"0013\"\nfirst_code: \"0020\"\nsure: 1\nsrc: q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":18700,\"in_stock\":[\"0020\",\"0010\",\"0001\",\"0003\",\"0013\"],\"first_code\":\"0020\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 27,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "owner",
+       "reviewer"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: owner, reviewer\nlimit: do not deploy without every approval\nsure: 1\nsrc: q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"owner\",\"reviewer\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 28,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "search",
+        "version": "2.20",
+        "errors": 26
+       },
+       {
+        "service": "mail, bulk",
+        "version": "2.10",
+        "errors": 41
+       },
+       {
+        "service": "queue",
+        "version": "4.20",
+        "errors": 37
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n search,\"2.20\",26\n \"mail, bulk\",\"2.10\",41\n queue,\"4.20\",37\nworst: \"mail, bulk\"\nsure: 1\nsrc: q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"search\",\"version\":\"2.20\",\"errors\":26},{\"service\":\"mail, bulk\",\"version\":\"2.10\",\"errors\":41},{\"service\":\"queue\",\"version\":\"4.20\",\"errors\":37}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 29,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "North, East",
+       "Harbour",
+       "South"
+      ],
+      "count": 3,
+      "total_ms": 794
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: \"North, East\", Harbour, South\ncount: 3\ntotal_ms: 794\nsure: 1\nsrc: q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"North, East\",\"Harbour\",\"South\"],\"count\":3,\"total_ms\":794}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 30,
+     "kind": "stock",
+     "want": {
+      "total_cents": 9900,
+      "in_stock": [
+       "0029",
+       "0027",
+       "0006",
+       "0015",
+       "0009"
+      ],
+      "first_code": "0029"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 9900\nin_stock[]: \"0029\", \"0027\", \"0006\", \"0015\", \"0009\"\nfirst_code: \"0029\"\nsure: 1\nsrc: q1\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":9900,\"in_stock\":[\"0029\",\"0027\",\"0006\",\"0015\",\"0009\"],\"first_code\":\"0029\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 31,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "legal"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: legal\nlimit: no deploy until all approvals are granted\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"legal\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 32,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "search",
+        "version": "2.10",
+        "errors": 41
+       },
+       {
+        "service": "queue",
+        "version": "3.10",
+        "errors": 32
+       },
+       {
+        "service": "api",
+        "version": "4.10",
+        "errors": 42
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n search,\"2.10\",41\n queue,\"3.10\",32\n api,\"4.10\",42\nworst: api\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"search\",\"version\":\"2.10\",\"errors\":41},{\"service\":\"queue\",\"version\":\"3.10\",\"errors\":32},{\"service\":\"api\",\"version\":\"4.10\",\"errors\":42}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 33,
+     "kind": "filter",
+     "want": {
+      "names": [
+       "Hill, Upper",
+       "Mill",
+       "North, East"
+      ],
+      "count": 3,
+      "total_ms": 753
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]: \"Hill, Upper\", Mill, \"North, East\"\ncount: 3\ntotal_ms: 753\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"names\":[\"Hill, Upper\",\"Mill\",\"North, East\"],\"count\":3,\"total_ms\":753}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 34,
+     "kind": "stock",
+     "want": {
+      "total_cents": 4175,
+      "in_stock": [
+       "0009",
+       "0025",
+       "0019"
+      ],
+      "first_code": "0004"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 4175\nin_stock[]: \"0009\", \"0025\", \"0019\"\nfirst_code: \"0004\"\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"total_cents\":4175,\"in_stock\":[\"0009\",\"0025\",\"0019\"],\"first_code\":\"0004\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 35,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "owner",
+       "security"
+      ],
+      "limit": "no deploy until all approvals are granted"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: owner, security\nlimit: no deploy until all approvals are granted\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"owner\",\"security\"],\"limit\":\"no deploy until all approvals are granted\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 36,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "queue",
+        "version": "3.10",
+        "errors": 35
+       },
+       {
+        "service": "api",
+        "version": "1.20",
+        "errors": 36
+       },
+       {
+        "service": "web",
+        "version": "3.30",
+        "errors": 11
+       }
+      ],
+      "worst": "api"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n queue,\"3.10\",35\n api,\"1.20\",36\n web,\"3.30\",11\nworst: api\nsure: 1\nsrc: notes\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"queue\",\"version\":\"3.10\",\"errors\":35},{\"service\":\"api\",\"version\":\"1.20\",\"errors\":36},{\"service\":\"web\",\"version\":\"3.30\",\"errors\":11}],\"worst\":\"api\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 37,
+     "kind": "filter",
+     "want": {
+      "names": [],
+      "count": 0,
+      "total_ms": 0
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nnames[]:\ncount: 0\ntotal_ms: 0\nsure: 1\nsrc: sites\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"names\":[],\"count\":0,\"total_ms\":0}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 38,
+     "kind": "stock",
+     "want": {
+      "total_cents": 13500,
+      "in_stock": [
+       "0014",
+       "0018",
+       "0024",
+       "0010"
+      ],
+      "first_code": "0014"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ntotal_cents: 13500\nin_stock[]: \"0014\", \"0018\", \"0024\", \"0010\"\nfirst_code: \"0014\"\nsure: 1\nsrc: items\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"total_cents\":13500,\"in_stock\":[\"0014\",\"0018\",\"0024\",\"0010\"],\"first_code\":\"0014\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 39,
+     "kind": "approvals",
+     "want": {
+      "deploy": false,
+      "missing": [
+       "reviewer",
+       "legal",
+       "security"
+      ],
+      "limit": "do not deploy without every approval"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\ndeploy: false\nmissing[]: reviewer, legal, security\nlimit: do not deploy without every approval\nsure: 1\nsrc: approvals\n\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"deploy\":false,\"missing\":[\"reviewer\",\"legal\",\"security\"],\"limit\":\"do not deploy without every approval\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    },
+    {
+     "i": 40,
+     "kind": "report",
+     "want": {
+      "rows": [
+       {
+        "service": "api",
+        "version": "3.20",
+        "errors": 18
+       },
+       {
+        "service": "mail, bulk",
+        "version": "3.30",
+        "errors": 28
+       },
+       {
+        "service": "web",
+        "version": "4.20",
+        "errors": 11
+       }
+      ],
+      "worst": "mail, bulk"
+     },
+     "plainwire": {
+      "text": "done r1 re q1\nrows[service,version,errors]:\n api,\"3.20\",18\n \"mail, bulk\",\"3.30\",28\n web,\"4.20\",11\nworst: \"mail, bulk\"\nsure: 1\nsrc: notes\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     },
+     "json": {
+      "text": "{\"act\":\"done\",\"id\":\"r1\",\"to\":[\"lead\"],\"re\":\"q1\",\"body\":{\"rows\":[{\"service\":\"api\",\"version\":\"3.20\",\"errors\":18},{\"service\":\"mail, bulk\",\"version\":\"3.30\",\"errors\":28},{\"service\":\"web\",\"version\":\"4.20\",\"errors\":11}],\"worst\":\"mail, bulk\"}}\n",
+      "strict": true,
+      "read": true,
+      "correct": true
+     }
+    }
+   ]
+  }
+ ]
+}

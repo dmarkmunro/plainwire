@@ -22,6 +22,7 @@ The wire format is still 0.2. Messages that 0.2.0 accepted are read the same way
 
 **Changed**
 
-- The primer went from 801 to 530 tokens and the short version from 172 to 159. Rules that only matter to software moved to `SPEC.md`.
+- The primer went from 801 to 530 tokens and the short version from 172 to 169. Rules that only matter to software moved to `SPEC.md`.
+- `MINI.md` includes a sample header, added after a trial in which one session wrote headers that could not be read.
 - Both now tell agents to quote versions. Unquoted, `python: 3.10` is read as 3.1. `read` points this out when it happens.
 - The headline figure is now tokens. It was bytes.

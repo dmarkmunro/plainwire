@@ -36,17 +36,24 @@ Token counts with the o200k tokenizer. Lower is better.
 | 20-row table | not tested | 437 | 271 | **233** | 204 |
 | All four | | 712 | 593 | 439 | 273 (38.3%) |
 
-The agent also needs instructions. [MINI.md](MINI.md) costs 159 tokens each time it is in context and [PRIMER.md](PRIMER.md) costs 530.
+The agent also needs instructions. [MINI.md](MINI.md) costs 169 tokens each time it is in context and [PRIMER.md](PRIMER.md) costs 530.
 
 - **Use it** for tables and long threads. One 20-row table pays for MINI.md.
-- **Skip it** for a few short messages. It takes about 14 handoffs to pay for MINI.md.
+- **Skip it** for a few short messages. It takes about 15 handoffs to pay for MINI.md.
 - **Use plain English** if no software has to parse, route or check the message. It was the smallest in every example where it was tested.
 
 [TOON](https://github.com/toon-format/toon) is a general replacement for JSON and has no message header of its own, so here it carries the same message object as the JSON column. These are four small samples written for this project. Run `node cli.mjs stats your-messages.json` on your own.
 
-## Not proven yet
+## Accuracy so far
 
-Whether models work as accurately in Plainwire as in JSON. Three tasks matched in version 0.2, which is too few to say, and the instructions have changed since. A [published benchmark](https://arxiv.org/abs/2605.29676) measured accuracy losses of about 9 points for TOON and up to 14 points for TRON, another compact format. Measure it on your model:
+Two small trials on one model, Claude Haiku, 40 tasks each. The second used new tasks.
+
+| Correct answers | Plainwire | JSON |
+|---|---:|---:|
+| Trial 1 | 34/40 | 38/40 |
+| Trial 2, after fixing the instructions and test wording | 40/40 | 40/40 |
+
+In trial 1, five Plainwire replies had an unreadable header, all from one session. The answers in them were right. MINI.md now includes a sample header, and every reply in trial 2 was readable. This does not show that the formats are equally accurate. The tasks were easy enough for perfect scores, only one model was used and other compact formats have lost accuracy in a [published benchmark](https://arxiv.org/abs/2605.29676), about 9 points for TOON and up to 14 for TRON. See [TEST-RESULTS.md](TEST-RESULTS.md) for the method. Measure it on your model:
 
 ```
 ANTHROPIC_API_KEY=... node trial.mjs --model <name> --n 100

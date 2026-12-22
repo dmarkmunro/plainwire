@@ -2,7 +2,7 @@
 //   ANTHROPIC_API_KEY=... node trial.mjs --model <name> --n 100
 //   OPENAI_API_KEY=...    node trial.mjs --provider openai --model <name> --n 100 [--base-url http://localhost:11434/v1]
 // Add --primer to use PRIMER.md instead of MINI.md, --show to print one task without calling a model.
-import { readFileSync, writeFileSync } from 'node:fs'; import { isDeepStrictEqual as same } from 'node:util';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { isDeepStrictEqual as same } from 'node:util';
 import { encode, decode, read, expand } from './plainwire.mjs'; import { random } from './generate.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, has = k => process.argv.includes('--' + k);
 const file = n => readFileSync(new URL(n, import.meta.url), 'utf8');
@@ -19,7 +19,7 @@ const KINDS = {
   stock(R) { // identifiers that look like numbers
     const items = pick(R, Array.from({ length: 30 }, (_, i) => String(i).padStart(4, '0')), 4 + R(4)).map(code => ({ code, qty: R(3) ? 1 + R(9) : 0, cents: 25 * (1 + R(40)) }));
     return { msgs: [{ act: 'ask', id: 'q1', to: ['worker'], body: { items, goal: 'work out stock value' } }],
-      need: 'total_cents (number, sum of qty times cents), in_stock (list of codes as text with qty above 0, in order), first_code (text)',
+      need: 'total_cents (number, sum of qty times cents), in_stock (list of codes as text with qty above 0, in order), first_code (text, the code in the first row, in stock or not)',
       want: { total_cents: items.reduce((a, x) => a + x.qty * x.cents, 0), in_stock: items.filter(x => x.qty).map(x => x.code), first_code: items[0].code } };
   },
   approvals(R) { // a restriction that must survive a handoff, reached through a reference
@@ -35,7 +35,7 @@ const KINDS = {
       want: { rows, worst: rows.reduce((a, b) => (b.errors > a.errors ? b : a)).service } };
   },
 };
-export function tasks(n, seed = 1) {
+function tasks(n, seed = 1) {
   const R = random(seed), names = Object.keys(KINDS);
   return Array.from({ length: n }, (_, i) => ({ kind: names[i % names.length], ...KINDS[names[i % names.length]](R) }));
 }
@@ -46,8 +46,8 @@ const ARMS = {
   json: { system: () => JSON_RULES, write: m => JSON.stringify(m), name: 'JSON',
     strict: s => [JSON.parse(s)].flat(), loose: s => [JSON.parse(s.match(/```(?:json)?\s*\n([^]*?)```/)?.[1] ?? s)].flat() },
 };
-const prompt = (arm, t) => `${arm.write(t.msgs)}\n\nYou are worker. Answer message q1 with one ${arm.name} message and nothing else. Header: act done, id r1, re q1. Fields to return: ${t.need}.`;
-export function score(arm, t, reply) { // exact typed values. Extra fields are allowed, references are followed
+const prompt = (arm, t) => `${arm.write(t.msgs)}\n\nYou are worker. Reply to message q1 with one ${arm.name} message and nothing else. Use the act "done" and the id "r1". Fields to return: ${t.need}.`;
+function score(arm, t, reply) { // exact typed values. Extra fields are allowed, references are followed
   const out = { strict: false, read: false, correct: false };
   try { arm.strict(reply); out.strict = true; } catch {}
   try {
@@ -121,4 +121,5 @@ async function main() {
   console.log(`\nOnly Plainwire right: ${x}. Only JSON right: ${y}. Two-sided sign test p = ${signTest(x, y).toFixed(3)}`);
   console.log(`A large p does not show the formats are equal. Look at the intervals. Every reply is saved in ${out}.`);
 }
-await main();
+export { ARMS, tasks, prompt, score, wilson, signTest };
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main();

@@ -4,7 +4,7 @@
 
 ## Decision
 
-Use 0.3 for controlled pilots. The codec is well tested. Model accuracy is not. No live model was run for this release, and the instructions given to agents have changed since the 0.2 trial. Run `trial.mjs` on your model before relying on the format.
+Use 0.3 for controlled pilots. The codec is well tested. Evidence on model accuracy is encouraging but thin: two trials of 40 tasks on one model. Run `trial.mjs` on your own model before relying on the format.
 
 ## Automated checks
 
@@ -39,10 +39,10 @@ The table accounts for 204 of the 273 tokens saved. The other three examples tog
 
 | Instructions | 0.2.0 | 0.3.0 |
 |---|---:|---:|
-| MINI.md | 172 | 159 |
+| MINI.md | 172 | 169 |
 | PRIMER.md | 801 | 530 |
 
-With MINI.md in context once, the four examples save 114 tokens in total. With PRIMER.md they cost 257 more than JSON.
+With MINI.md in context once, the four examples save 104 tokens in total. With PRIMER.md they cost 257 more than JSON.
 
 ## Payload sizes
 
@@ -52,8 +52,21 @@ Run `node bench.mjs --bytes`. The four examples take 2,561 bytes as minified JSO
 
 Three tasks were tried once per format with one model family, and all matched the expected answers in both formats. The sessions used the 0.2.0 instructions. The saved messages are in `interoperability.mjs`. This sample is too small to support any claim about accuracy.
 
-## Accuracy trial, not yet run
+## Accuracy trials
 
-`trial.mjs` runs each task in both formats with the same facts and questions. The tasks cover filtering a table, handling codes such as `0010`, preserving a restriction through a handoff and writing a table from prose. It reports exact-match accuracy with 95% intervals, how many replies were valid as sent, billed tokens including instructions and a paired sign test. It was tested against a local stand-in server only.
+22 December 2026. Claude Haiku, 40 tasks per trial, each answered once in both formats. The tasks cover filtering a table, handling codes such as `0010`, preserving a restriction through a handoff and writing a table from prose. Scoring needs exact typed values. The tasks and scoring were fixed before each trial started.
 
-With 100 tasks and no failures, the 95% interval still runs from 96.3% to 100%. Use more tasks to detect small differences.
+| | Trial 1 Plainwire | Trial 1 JSON | Trial 2 Plainwire | Trial 2 JSON |
+|---|---:|---:|---:|---:|
+| Correct | 34/40 | 38/40 | 40/40 | 40/40 |
+| Readable as sent | 35/40 | 40/40 | 40/40 | 40/40 |
+
+**Trial 1.** Five Plainwire replies from one session began `act done, id r1, re q1` instead of `done r1 re q1`. The prompt had described the header in those words, which favoured JSON. With only the header line corrected, all five answers were right. The other three misses, one Plainwire and two JSON, came from a question that did not say whether out-of-stock items counted.
+
+**Changes.** The prompt describes the act and id the same way for both formats, the stock question is clear and MINI.md has a sample header. Trial 2 used new tasks. All three changes were made together, so the trial cannot say which one helped.
+
+**Limits.** Each format ran in eight sessions of five tasks, so answers within a session are not independent and the usual error margins are too narrow. Perfect scores mean the tasks were too easy to separate the formats. Some sessions made extra tool calls against instructions. Those that explained them said they were unrelated to the answers. The model saw MINI.md, not PRIMER.md. Billed tokens were not measured.
+
+The answers and scores are in `trial-data.json`. The instructions used in trial 1 are in the repository history at commit 0f28752.
+
+`trial.mjs` runs the same kind of trial through an API with one task per call, which avoids the session problem. That mode has only been tested against a local stand-in server.
